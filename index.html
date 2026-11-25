@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foto em gráfico de crochê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso, de ateliê, mas prático como uma ferramenta de trabalho
+   IDEA: a folha quadriculada onde a crocheteira risca o gráfico
+   PICTURE: a própria grade ao vivo, grande, editável
+   COLOUR and TYPE: framboesa (fio) + branco + tinta ameixa, amarelo de acento; Fredoka + Inter
+   LAYOUT: faixa de título, ferramenta (controles | grade), depois cores e carreiras */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1220);--ink:light-dark(#2a1830,#f3e9f0);--muted:light-dark(#6d5a70,#b9a7b8);--berry:#c93a64;--berryd:light-dark(#a82a50,#ff7fa3);--soft:light-dark(#fbe6ed,#33192a);--line:light-dark(#ecdfe6,#3b2b3d);--card:light-dark(#ffffff,#221828);--sun:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--berry);color:#fff;padding-bottom:clamp(20px,3vw,36px);background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:18px 18px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Fredoka,Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;max-width:60ch;font-size:17px;opacity:.95}
+h2{font:600 24px/1.15 Fredoka,Inter,sans-serif;margin:0}
+.tool{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{display:grid;gap:18px;background:var(--soft);border-radius:18px;padding:20px}
+@media(min-width:861px){.panel{position:sticky;top:16px}}
+.drop{display:flex;gap:12px;align-items:center;background:var(--card);border:2px dashed var(--berry);border-radius:14px;padding:10px;cursor:pointer;min-height:76px}
+.drop:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.drop b{display:block;color:var(--berryd)}.drop small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.f label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.f output{font:600 18px Fredoka,Inter,sans-serif;color:var(--berryd)}
+.crop{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;background:var(--card)}
+.crop img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
+.sel{position:absolute;border:2px solid #fff;outline:2px solid var(--berry);box-shadow:0 0 0 999px rgba(0,0,0,.4);pointer-events:none}
+.sel.auto{border-style:dashed;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+select{width:100%;font:16px Inter,sans-serif;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.lnk{min-height:32px;padding:0 6px;border:0;background:none;text-decoration:underline;font-size:13px}
+.f small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--berry);margin:0}
+.ck{display:flex;gap:10px;align-items:center;min-height:32px;font-size:15px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--berry)}
+.stage{display:grid;gap:14px}
+.res{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.res strong{font:600 clamp(28px,4vw,40px)/1.05 Fredoka,Inter,sans-serif;white-space:nowrap}
+.res span{color:var(--muted)}
+.zoom{display:flex;align-items:center;gap:6px;margin-left:auto}.zoom button{min-width:44px;padding:0 12px;font-size:18px}.zoom #zf{font-size:14px}.zoom span#zv{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.note{margin:-6px 0 0;color:var(--muted);font-size:14px}.note:empty{display:none}
+.grp{display:grid;gap:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}.gt{font-weight:600;font-size:15px;margin-bottom:2px}
+.wrap{color:var(--muted);overflow:auto;max-height:78vh;border-radius:12px;background:var(--card);padding:8px;border:1px solid var(--line)}
+.wrap canvas{display:block;margin:0 auto}
+.editing canvas{touch-action:none;cursor:crosshair}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--berry);background:var(--card);color:var(--berryd);cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.pri{background:var(--berry);color:#fff}
+#msg{color:var(--muted);font-size:14px}
+.low{background:var(--soft)}
+.cols{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.hint{color:var(--muted);font-size:15px;margin:6px 0 14px;max-width:62ch}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.lg{display:flex;align-items:center;gap:12px;padding:6px;border-radius:12px;border:2px solid transparent}
+.lg.on{border-color:var(--berry);background:var(--card)}
+.sw{width:44px;height:44px;padding:0;border-radius:10px;border:1px solid rgba(0,0,0,.2);font:600 18px Fredoka,Inter,sans-serif;flex:none}
+.ln{flex:1;font-size:15px}.ln b{font-variant-numeric:tabular-nums}
+.lg input[type=color]{width:44px;height:36px;border:0;background:none;padding:0;cursor:pointer;flex:none}
+ol{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+ol li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line)}
+ol li .k{flex:none;width:5.6em;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+ol li .rs{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:600 13px/1 Inter,sans-serif;padding:6px 7px;border-radius:7px;white-space:nowrap;border:1px solid rgba(0,0,0,.15)}
+@media(max-width:860px){.tool,.cols{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+@media(prefers-reduced-motion:no-preference){.wrap canvas{animation:in .35s ease-out}@keyframes in{from{opacity:.4}}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <h1>Foto em gráfico de crochê</h1>
+  <p>Suba uma imagem e escolha quantos pontos de largura e quantas cores. Cada quadradinho vira um ponto, com a receita carreira por carreira.</p>
+</div></header>
+
+<main class="band" id="tool">
+ <div class="tool">
+  <aside class="panel" aria-label="Ajustes">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*">
+      <img id="thumb" alt="Foto original">
+      <span><b>Escolher foto</b><small id="fname">Exemplo: coração com estrelas. Também dá pra arrastar a foto aqui.</small></span>
+    </label>
+    <div class="f"><label for="fr">Enquadramento</label>
+      <select id="fr"><option value="auto" selected>Automático (o bicho inteiro)</option><option value="full">Foto inteira</option></select>
+      <div class="crop" id="crop"><img id="cropimg" alt="Foto para marcar a área"><div class="sel" id="sel" hidden></div></div>
+      <small>Para o rosto ficar nítido, <b>arraste na foto</b> em volta dele. <button type="button" class="lnk" id="clr" hidden>Desfazer marcação</button></small></div>
+    <div class="f"><label for="w">Largura em pontos <output id="wo"></output></label><input type="range" id="w" min="10" max="150" value="50"></div>
+    <div class="f"><label for="k">Número de cores <output id="ko"></output></label><input type="range" id="k" min="2" max="16" value="5"></div>
+    <div class="f"><label for="pt">Altura ÷ largura do ponto <output id="pto"></output></label><input type="range" id="pt" min="0.6" max="1.6" step="0.05" value="1">
+      <small>C2C é 1. Para outros pontos, meça uma amostra de 10 × 10 e divida a altura pela largura.</small></div>
+    <div class="f"><label for="cl">Limpar pontos soltos <output id="clo"></output></label><input type="range" id="cl" min="0" max="3" value="2"></div>
+    <div class="grp"><span class="gt">Deixar fácil de crochetar</span>
+    <label class="ck"><input type="checkbox" id="dt" checked> Realçar traços do rosto (olhos, focinho)</label>
+    <label class="ck"><input type="checkbox" id="bg" checked> Fundo de uma cor só</label></div>
+    <label class="ck"><input type="checkbox" id="lt" checked> Letras nas células</label>
+    <label class="ck"><input type="checkbox" id="gl" checked> Linha forte a cada 10 pontos</label>
+    <label class="ck"><input type="checkbox" id="ed"> Pintar clicando no gráfico</label>
+  </aside>
+
+  <section class="stage" aria-label="Gráfico">
+    <div class="res"><strong id="dim"></strong><span id="tot"></span>
+      <div class="zoom" role="group" aria-label="Zoom do gráfico"><button id="zo" aria-label="Diminuir zoom">−</button><span id="zv">100%</span><button id="zi" aria-label="Aumentar zoom">+</button><button id="zf">Caber na tela</button></div></div>
+    <p id="note" class="note"></p>
+    <div id="wrap" class="wrap"><canvas id="cv" aria-label="Gráfico de crochê gerado"></canvas></div>
+    <div class="acts">
+      <button id="un">Desfazer</button>
+      <button id="rs">Recalcular da foto</button>
+      <button id="ci" class="pri">Copiar imagem do gráfico</button>
+      <span id="msg" role="status"></span>
+    </div>
+  </section>
+ </div>
+</main>
+
+<section class="band low"><div class="cols">
+  <div>
+    <h2>Cores e pincel</h2>
+    <p class="hint">Escolha uma cor para pintar no gráfico (ligue "Pintar clicando"). O quadradinho à direita troca o tom.</p>
+    <div id="leg"></div>
+  </div>
+  <div>
+    <div class="hrow"><h2>Carreira por carreira</h2><button id="cp">Copiar receita</button></div>
+    <p class="hint">A carreira 1 é a de baixo e começa pela direita (←). Nas pares, você volta (→). Se você crocheta com a mão esquerda, inverta as setas.</p>
+    <ol id="ins"></ol>
+  </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const LET='ABCDEFGHIJKLMNOP';
+const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
+const cv=$('#cv'),ctx=cv.getContext('2d'),wrap=$('#wrap');
+let zoom=1,src=null,cols=50,rows=50,grid=null,pal=[],brush=0,undo=[],geo={cw:10,ch:10,MT:18},painting=false,msgT=0;
+
+const lin=c=>{c/=255;return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4};
+const gam=c=>{c=c<=0.0031308?12.92*c:1.055*c**(1/2.4)-0.055;return Math.max(0,Math.min(255,Math.round(c*255)))};
+function rgb2lab(r,g,b){r=lin(r);g=lin(g);b=lin(b);
+  let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=r*0.2126+g*0.7152+b*0.0722,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;
+  const f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;x=f(x);y=f(y);z=f(z);return[116*y-16,500*(x-y),200*(y-z)]}
+function lab2rgb(L,a,bb){let y=(L+16)/116,x=a/500+y,z=y-bb/200;const fi=t=>t**3>0.008856?t**3:(t-16/116)/7.787;
+  x=fi(x)*0.95047;y=fi(y);z=fi(z)*1.08883;
+  return[gam(x*3.2406-y*1.5372-z*0.4986),gam(-x*0.9689+y*1.8758+z*0.0415),gam(x*0.0557-y*0.2040+z*1.0570)]}
+const hex=p=>'#'+p.map(v=>v.toString(16).padStart(2,'0')).join('');
+const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const tx=p=>(0.299*p[0]+0.587*p[1]+0.114*p[2])>150?'#2a1830':'#ffffff';
+function msg(t){const m=$('#msg');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>m.textContent='',4000)}
+
+function loadSource(img){
+  const s=Math.min(1,600/Math.max(img.width,img.height));
+  work.width=Math.max(1,Math.round(img.width*s));work.height=Math.max(1,Math.round(img.height*s));
+  wctx.fillStyle='#fff';wctx.fillRect(0,0,work.width,work.height);wctx.drawImage(img,0,0,work.width,work.height);
+  src={w:work.width,h:work.height,d:wctx.getImageData(0,0,work.width,work.height).data};
+  $('#thumb').src=work.toDataURL('image/jpeg',0.8);
+  subjDet=findSubject(src,false);manual=null;$('#bg').checked=true;$('#cropimg').src=$('#thumb').src;
+  build();
+}
+
+function kmeans(p,n,K){
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const d2=(i,c)=>{const a=p[i*3]-c[0],b=p[i*3+1]-c[1],e=p[i*3+2]-c[2];return a*a+b*b+e*e};
+  const i0=Math.floor(rnd()*n),cent=[[p[i0*3],p[i0*3+1],p[i0*3+2]]],md=new Float32Array(n).fill(Infinity);
+  while(cent.length<K){
+    const c=cent[cent.length-1];let sum=0;
+    for(let i=0;i<n;i++){const d=d2(i,c);if(d<md[i])md[i]=d;sum+=md[i]}
+    if(sum<1e-6)break;
+    let t=rnd()*sum,i=0;for(;i<n-1;i++){t-=md[i];if(t<=0)break}
+    cent.push([p[i*3],p[i*3+1],p[i*3+2]]);
+  }
+  const assign=new Uint8Array(n);
+  for(let it=0;it<20;it++){
+    const acc=cent.map(()=>[0,0,0,0]);let moved=0;
+    for(let i=0;i<n;i++){let b=0,bd=Infinity;
+      for(let k=0;k<cent.length;k++){const d=d2(i,cent[k]);if(d<bd){bd=d;b=k}}
+      if(assign[i]!==b){assign[i]=b;moved++}const a=acc[b];a[0]+=p[i*3];a[1]+=p[i*3+1];a[2]+=p[i*3+2];a[3]++}
+    acc.forEach((a,k)=>{if(a[3])cent[k]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]});
+    if(it&&!moved)break;
+  }
+  return{cent,assign};
+}
+
+const LUT=new Float32Array(256);for(let i=0;i<256;i++)LUT[i]=lin(i);
+const fL=y=>y>0.008856?116*Math.cbrt(y)-16:903.3*y;
+function pixL(src){if(src.L)return src.L;const d=src.d,n=src.w*src.h,L=new Float32Array(n);
+  for(let i=0;i<n;i++)L[i]=fL(0.2126*LUT[d[i*4]]+0.7152*LUT[d[i*4+1]]+0.0722*LUT[d[i*4+2]]);return src.L=L}
+// cor média de cada ponto + "parte escura" (média dos 30% mais escuros), que preserva olhos pequenos
+function sample(src,cr,cols,rows){
+  const n=cols*rows,labs=new Float32Array(n*3),dk=new Float32Array(n),d=src.d,PL=pixL(src),buf=[];
+  for(let r=0;r<rows;r++){
+    const y0=cr.y+Math.floor(r*cr.h/rows),y1=Math.max(y0+1,cr.y+Math.floor((r+1)*cr.h/rows));
+    for(let c=0;c<cols;c++){
+      const x0=cr.x+Math.floor(c*cr.w/cols),x1=Math.max(x0+1,cr.x+Math.floor((c+1)*cr.w/cols));
+      let R=0,G=0,B=0,k=0;buf.length=0;
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=y*src.w+x,i=p*4;R+=d[i];G+=d[i+1];B+=d[i+2];k++;buf.push(PL[p])}
+      const L=rgb2lab(R/k,G/k,B/k),j=(r*cols+c)*3;labs[j]=L[0];labs[j+1]=L[1];labs[j+2]=L[2];
+      buf.sort((a,b)=>a-b);const q=Math.max(1,Math.round(buf.length*0.3));let s=0;for(let t=0;t<q;t++)s+=buf[t];dk[r*cols+c]=s/q;
+    }
+  }
+  labs.dk=dk;return labs;
+}
+// traços: pontos bem mais escuros que a vizinhança (olhos, focinho, boca)
+function features(labs,cols,rows,isSub){
+  const n=cols*rows,dk=labs.dk,f=new Uint8Array(n),R=Math.max(2,Math.round(cols/16));
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;if(!isSub[i])continue;
+    let s=0,k=0;for(let y=Math.max(0,r-R);y<=Math.min(rows-1,r+R);y++)for(let x=Math.max(0,c-R);x<=Math.min(cols-1,c+R);x++){const j=y*cols+x;if(isSub[j]){s+=labs[j*3];k++}}
+    const nb=s/k,con=nb-dk[i];
+    if(con>=Math.max(22,nb*0.38)&&dk[i]<Math.max(35,nb*0.55))f[i]=1}
+  // descarta manchas grandes ou coladas na borda (sombra, fundo escuro)
+  const sub=isSub.reduce((a,b)=>a+b,0),seen=new Uint8Array(n);
+  for(let i=0;i<n;i++){if(!f[i]||seen[i])continue;const comp=[],st=[i];seen[i]=1;let edge=false;
+    while(st.length){const j=st.pop();comp.push(j);const r=Math.floor(j/cols),c=j%cols;if(r===0||c===0||r===rows-1||c===cols-1)edge=true;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const y=r+dy,x=c+dx;if(y<0||x<0||y>=rows||x>=cols)continue;const k=y*cols+x;if(f[k]&&!seen[k]){seen[k]=1;st.push(k)}}}
+    if(edge||comp.length>sub*0.06)for(const j of comp)f[j]=0}
+  return f;
+}
+
+// fundo = cores que dominam a borda, ligadas à borda
+function bgMask(assign,cols,rows,K){
+  const bc=new Array(K).fill(0);let tot=0;
+  const edge=(r,c)=>{bc[assign[r*cols+c]]++;tot++};
+  for(let c=0;c<cols;c++){edge(0,c);edge(rows-1,c)}
+  for(let r=1;r<rows-1;r++){edge(r,0);edge(r,cols-1)}
+  const inSet=bc.map(v=>v>=0.1*tot);
+  if(bc.reduce((s,v,i)=>s+(inSet[i]?v:0),0)<0.6*tot)return null;
+  const m=new Uint8Array(cols*rows),q=[];
+  const push=i=>{if(!m[i]&&inSet[assign[i]]){m[i]=1;q.push(i)}};
+  for(let c=0;c<cols;c++){push(c);push((rows-1)*cols+c)}
+  for(let r=0;r<rows;r++){push(r*cols);push(r*cols+cols-1)}
+  while(q.length){const i=q.pop(),r=Math.floor(i/cols),c=i%cols;
+    if(r>0)push(i-cols);if(r<rows-1)push(i+cols);if(c>0)push(i-1);if(c<cols-1)push(i+1)}
+  // engole manchinhas dentro do fundo (textura de grama etc.)
+  for(let pass=0;pass<3;pass++){const g=m.slice();
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;let s=0,t=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const y=r+dy,x=c+dx;if(y<0||x<0||y>=rows||x>=cols)continue;t++;s+=g[y*cols+x]}
+      if(!g[i]&&s>=t-2)m[i]=1;else if(g[i]&&s<=1)m[i]=0}}
+  // remove "ilhas" pequenas de assunto (só fica o maior pedaço e pedaços grandes)
+  const lab=new Int32Array(cols*rows).fill(-1),sizes=[];
+  for(let i=0;i<m.length;i++){if(m[i]||lab[i]>=0)continue;const id=sizes.length;let sz=0;const st=[i];lab[i]=id;
+    while(st.length){const j=st.pop();sz++;const r=Math.floor(j/cols),c=j%cols;
+      for(const k of[r>0?j-cols:-1,r<rows-1?j+cols:-1,c>0?j-1:-1,c<cols-1?j+1:-1])if(k>=0&&!m[k]&&lab[k]<0){lab[k]=id;st.push(k)}}
+    sizes.push(sz)}
+  const big=Math.max(0,...sizes);
+  for(let i=0;i<m.length;i++)if(!m[i]&&sizes[lab[i]]<Math.max(4,big*0.08))m[i]=1;
+  const subj=m.length-m.reduce((a,b)=>a+b,0);
+  if(subj<m.length*0.01||subj>m.length*0.85)return null;
+  return m;
+}
+
+function colorMask(labs,cols,rows,bgC,fgC){
+  const n=cols*rows,m=new Uint8Array(n),near=(i,C)=>{let b=Infinity;for(const c of C){const a=labs[i*3]-c[0],d=labs[i*3+1]-c[1],e=labs[i*3+2]-c[2],v=a*a+d*d+e*e;if(v<b)b=v}return b};
+  for(let i=0;i<n;i++)m[i]=near(i,bgC)<near(i,fgC)?1:0;
+  for(let pass=0;pass<3;pass++){const g=m.slice();
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;let s=0,t=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const y=r+dy,x=c+dx;if(y<0||x<0||y>=rows||x>=cols)continue;t++;s+=g[y*cols+x]}
+      if(!g[i]&&s>=t-2)m[i]=1;else if(g[i]&&s<=2)m[i]=0}}
+  const lab=new Int32Array(n).fill(-1),sizes=[];
+  for(const want of[0,1]){lab.fill(-1);sizes.length=0;
+    for(let i=0;i<n;i++){if(m[i]!==want||lab[i]>=0)continue;const id=sizes.length;let sz=0;const st=[i];lab[i]=id;
+      while(st.length){const j=st.pop();sz++;const r=Math.floor(j/cols),c=j%cols;
+        for(const k of[r>0?j-cols:-1,r<rows-1?j+cols:-1,c>0?j-1:-1,c<cols-1?j+1:-1])if(k>=0&&m[k]===want&&lab[k]<0){lab[k]=id;st.push(k)}}
+      sizes.push(sz)}
+    const big=Math.max(0,...sizes);
+    for(let i=0;i<n;i++)if(m[i]===want&&sizes[lab[i]]<Math.max(4,big*0.08))m[i]=1-want}
+  // fundo "preso" dentro do assunto (boca, sombra) volta a ser assunto
+  const seen=new Uint8Array(n),st=[];
+  for(let c=0;c<cols;c++){st.push(c,(rows-1)*cols+c)}for(let r=0;r<rows;r++){st.push(r*cols,r*cols+cols-1)}
+  while(st.length){const j=st.pop();if(seen[j]||!m[j])continue;seen[j]=1;const r=Math.floor(j/cols),c=j%cols;
+    if(r>0)st.push(j-cols);if(r<rows-1)st.push(j+cols);if(c>0)st.push(j-1);if(c<cols-1)st.push(j+1)}
+  for(let i=0;i<n;i++)if(m[i]&&!seen[i])m[i]=0;
+  const bg=m.reduce((a,b)=>a+b,0);
+  return(bg<n*0.03||bg>n*0.97)?null:m;
+}
+
+function findSubject(src,face){
+  const cols=60,rows=Math.max(2,Math.round(cols*src.h/src.w)),n=cols*rows;
+  const labs=sample(src,{x:0,y:0,w:src.w,h:src.h},cols,rows);
+  const K=6,{assign,cent}=kmeans(labs,n,K),m=bgMask(assign,cols,rows,K);
+  if(!m)return null;
+  const bgN=new Array(K).fill(0),fgN=new Array(K).fill(0);for(let i=0;i<n;i++)(m[i]?bgN:fgN)[assign[i]]++;
+  const bgC=cent.filter((_,k)=>bgN[k]>fgN[k]),fgC=cent.filter((_,k)=>fgN[k]>=bgN[k]);
+  let x0=cols,y0=rows,x1=-1,y1=-1;const sub=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(!m[r*cols+c]){sub.push(r*cols+c);if(c<x0)x0=c;if(c>x1)x1=c;if(r<y0)y0=r;if(r>y1)y1=r}
+  let bx=x0,by=y0,bw=x1-x0+1,bh=y1-y0+1,pad=Math.max(bw,bh)*0.14;
+  if(face){
+    const isSub=new Uint8Array(n);sub.forEach(i=>isSub[i]=1);const F=features(labs,cols,rows,isSub);
+    const dk=sub.filter(i=>F[i]&&Math.floor(i/cols)<y0+bh*0.8);
+    if(dk.length>=2&&dk.length<sub.length*0.2){
+      const R=Math.max(3,bw*0.22);let best=null,bc=0;
+      for(const i of dk){const r=Math.floor(i/cols),c=i%cols;let k=0;for(const j of dk){const dr=Math.floor(j/cols)-r,dc=j%cols-c;if(dr*dr+dc*dc<=R*R)k++}
+        if(k>bc||(k===bc&&r<Math.floor(best/cols))){bc=k;best=i}}
+      const br=Math.floor(best/cols),bcol=best%cols,pts=dk.filter(j=>{const dr=Math.floor(j/cols)-br,dc=j%cols-bcol;return dr*dr+dc*dc<=R*R});
+      let fx0=cols,fx1=0,fy0=rows,fy1=0;for(const j of pts){const r=Math.floor(j/cols),c=j%cols;fx0=Math.min(fx0,c);fx1=Math.max(fx1,c);fy0=Math.min(fy0,r);fy1=Math.max(fy1,r)}
+      const cx=(fx0+fx1+1)/2,cy=(fy0+fy1+1)/2,sz=Math.min(Math.max(bw,bh),Math.max((fx1-fx0+1)*2.6,(fy1-fy0+1)*2.6,bw*0.4,8));
+      bx=cx-sz/2;by=cy-sz*0.55;bw=sz;bh=sz;pad=0;
+    }
+  }
+  let X0=Math.max(0,bx-pad),Y0=Math.max(0,by-pad),X1=Math.min(cols,bx+bw+pad),Y1=Math.min(rows,by+bh+pad);
+  const sx=src.w/cols,sy=src.h/rows;
+  const cr={x:Math.floor(X0*sx),y:Math.floor(Y0*sy),w:0,h:0};
+  cr.w=Math.min(src.w-cr.x,Math.ceil((X1-X0)*sx));cr.h=Math.min(src.h-cr.y,Math.ceil((Y1-Y0)*sy));
+  const full=cr.w*cr.h>src.w*src.h*0.9;
+  return{crop:full?null:cr,bgC,fgC};
+}
+
+function clean(grid,cols,rows,s,lock){
+  for(let pass=0;pass<s;pass++){
+    const g=grid.slice(),need=pass<2?1:2;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      if(lock&&lock[r*cols+c])continue;
+      const me=g[r*cols+c],cnt={};let same=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        if(!dx&&!dy)continue;const y=r+dy,x=c+dx;if(y<0||x<0||y>=rows||x>=cols)continue;
+        const v=g[y*cols+x];if(v===me)same++;else cnt[v]=(cnt[v]||0)+1}
+      if(same<need){let b=me,bc=0;for(const k in cnt)if(cnt[k]>bc){bc=cnt[k];b=+k}if(bc>=3)grid[r*cols+c]=b}
+    }
+  }
+}
+
+// o: {cols,K,ratio,clean,bg,frame}
+function processImg(src,o){
+  const det=o.det!==undefined?o.det:findSubject(src,o.frame==='face');
+  const cr=o.crop||(o.frame&&det&&det.crop)||{x:0,y:0,w:src.w,h:src.h};
+  const cols=o.cols,rows=Math.max(2,Math.round(cols*(cr.h/cr.w)/o.ratio)),n=cols*rows;
+  const labs=sample(src,cr,cols,rows);
+  let grid,pal,mask=null;
+  if(o.bg&&o.K>=2){
+    if(det)mask=colorMask(labs,cols,rows,det.bgC,det.fgC);
+    if(!mask){const KD=6,km=kmeans(labs,n,KD);mask=bgMask(km.assign,cols,rows,KD)}
+  }
+  let lock=null;
+  if(mask){
+    let L=0,A=0,B=0,k=0,idx=[];
+    for(let i=0;i<n;i++){if(mask[i]){L+=labs[i*3];A+=labs[i*3+1];B+=labs[i*3+2];k++}else idx.push(i)}
+    pal=[lab2rgb(L/k,A/k,B/k)];grid=new Uint8Array(n);
+    // olhos, focinho e contornos bem escuros viram uma cor própria e não são apagados na limpeza
+    if(o.detail&&o.K>=3&&idx.length>20){
+      const isSub=new Uint8Array(n);idx.forEach(i=>isSub[i]=1);
+      const dk=idx.filter((F=>i=>F[i])(features(labs,cols,rows,isSub)));
+      if(dk.length>=2){lock=new Uint8Array(n);let a=[0,0,0];
+        dk.forEach(i=>{lock[i]=1;grid[i]=1;a[0]+=labs[i*3];a[1]+=labs[i*3+1];a[2]+=labs[i*3+2]});
+        pal.push(lab2rgb(Math.min(16,dk.reduce((t,i)=>t+labs.dk[i],0)/dk.length),a[1]/dk.length*0.35,a[2]/dk.length*0.35));
+        idx=idx.filter(i=>!lock[i])}
+    }
+    const off=pal.length,sp=new Float32Array(idx.length*3);
+    idx.forEach((i,j)=>{sp[j*3]=labs[i*3];sp[j*3+1]=labs[i*3+1];sp[j*3+2]=labs[i*3+2]});
+    const res=kmeans(sp,idx.length,Math.max(1,Math.min(o.K-off,idx.length)));
+    idx.forEach((i,j)=>grid[i]=off+res.assign[j]);
+    pal.push(...res.cent.map(c=>lab2rgb(c[0],c[1],c[2])));
+  }else{
+    const all=new Uint8Array(n).fill(1),F=o.detail&&o.K>=3?features(labs,cols,rows,all):null,dk=[],idx=[];
+    for(let i=0;i<n;i++)(F&&F[i]?dk:idx).push(i);
+    grid=new Uint8Array(n);pal=[];
+    if(dk.length>=2){lock=new Uint8Array(n);dk.forEach(i=>{lock[i]=1;grid[i]=0});pal.push(lab2rgb(Math.min(16,dk.reduce((t,i)=>t+labs.dk[i],0)/dk.length),0,0))}else idx.push(...dk);
+    const off=pal.length,sp=new Float32Array(idx.length*3);idx.forEach((i,j)=>{sp[j*3]=labs[i*3];sp[j*3+1]=labs[i*3+1];sp[j*3+2]=labs[i*3+2]});
+    const res=kmeans(sp,idx.length,Math.max(1,Math.min(o.K-off,idx.length)));idx.forEach((i,j)=>grid[i]=off+res.assign[j]);
+    pal.push(...res.cent.map(c=>lab2rgb(c[0],c[1],c[2])));
+  }
+  clean(grid,cols,rows,o.clean,lock);
+  return{cols,rows,grid,pal,crop:cr,bgFound:!!mask};
+}
+function counts(){const c=new Array(pal.length).fill(0);for(const v of grid)c[v]++;return c}
+function sortPal(){
+  const c=counts(),order=pal.map((_,i)=>i).filter(i=>c[i]>0).sort((a,b)=>c[b]-c[a]),map=new Uint8Array(pal.length);
+  order.forEach((o,i)=>map[o]=i);for(let i=0;i<grid.length;i++)grid[i]=map[grid[i]];pal=order.map(o=>pal[o]);
+}
+
+let subjDet=null,manual=null;
+function build(){
+  if(!src)return;
+  const mode=$('#fr').value;
+  const o={cols:+$('#w').value,K:+$('#k').value,ratio:+$('#pt').value,clean:+$('#cl').value,bg:$('#bg').checked,detail:$('#dt').checked,
+    det:subjDet,frame:(!manual&&mode==='auto')?'body':false,crop:manual};
+  const res=processImg(src,o);
+  cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;
+  sortPal();undo=[];brush=0;renderAll();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
+  const notes=[];
+  if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não achei um assunto separado do fundo, usei a foto inteira. Arraste na foto para marcar');
+  if(o.bg&&!res.bgFound)notes.push('o fundo não é uniforme o bastante para virar uma cor só');
+  $('#note').textContent=notes.length?'Obs.: '+notes.join('; ')+'.':'';
+}
+function drawGrid(){
+  if(!grid)return;
+  const ratio=+$('#pt').value,MT=18,MR=34,MB=4;
+  const avail=Math.max(120,wrap.clientWidth-18-MR),availH=Math.max(260,window.innerHeight*0.7-MT);
+  const fit=Math.min(26,avail/cols,availH/(rows*ratio));
+  const cw=Math.max(2,fit*zoom),ch=cw*ratio;$('#zv').textContent=Math.round(zoom*100)+'%';
+  const W=Math.ceil(cols*cw+MR),H=Math.ceil(rows*ch+MT+MB),dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);geo={cw,ch,MT};ctx.clearRect(0,0,W,H);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){ctx.fillStyle='rgb('+pal[grid[r*cols+c]]+')';ctx.fillRect(c*cw,MT+r*ch,cw+0.6,ch+0.6)}
+  if(cw>=5){ctx.strokeStyle='rgba(0,0,0,.16)';ctx.lineWidth=0.6;ctx.beginPath();
+    for(let c=0;c<=cols;c++){ctx.moveTo(c*cw,MT);ctx.lineTo(c*cw,MT+rows*ch)}
+    for(let r=0;r<=rows;r++){ctx.moveTo(0,MT+r*ch);ctx.lineTo(cols*cw,MT+r*ch)}ctx.stroke()}
+  if($('#gl').checked){ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1.3;ctx.beginPath();
+    for(let k=0;k<=cols;k+=10){const x=(cols-k)*cw;ctx.moveTo(x,MT);ctx.lineTo(x,MT+rows*ch)}
+    for(let k=0;k<=rows;k+=10){const y=MT+(rows-k)*ch;ctx.moveTo(0,y);ctx.lineTo(cols*cw,y)}ctx.stroke()}
+  if($('#lt').checked&&cw>=11&&ch>=11){
+    ctx.font='600 '+Math.floor(Math.min(cw,ch)*0.6)+'px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const v=grid[r*cols+c];ctx.fillStyle=tx(pal[v]);ctx.fillText(LET[v],c*cw+cw/2,MT+r*ch+ch/2+0.5)}
+  }
+  ctx.fillStyle=getComputedStyle(wrap).color;ctx.font='500 10px Inter,sans-serif';ctx.textBaseline='middle';
+  ctx.textAlign='left';const step=ch>=12?1:ch>=6?5:10;
+  for(let k=1;k<=rows;k++)if(k===1||k%step===0)ctx.fillText(k,cols*cw+5,MT+(rows-k)*ch+ch/2);
+  ctx.textAlign='center';
+  for(let k=1;k<=cols;k++)if(k===1||k%10===0)ctx.fillText(k,(cols-k)*cw+cw/2,MT/2);
+}
+
+function instr(){
+  const out=[];
+  for(let k=1;k<=rows;k++){
+    const r=rows-k,ltr=k%2===0,runs=[];
+    for(let j=0;j<cols;j++){const v=grid[r*cols+(ltr?j:cols-1-j)],l=runs[runs.length-1];if(l&&l[0]===v)l[1]++;else runs.push([v,1])}
+    out.push({k,dir:ltr?'→':'←',runs});
+  }
+  return out;
+}
+
+function renderSide(){
+  const c=counts(),n=grid.length;
+  $('#dim').textContent=cols+' × '+rows+' pontos';
+  $('#tot').textContent=n.toLocaleString('pt-BR')+' pontos no total · '+c.filter(x=>x>0).length+' cores';
+  $('#leg').innerHTML=pal.map((p,i)=>'<div class="lg'+(i===brush?' on':'')+'"><button class="sw" data-i="'+i+'" style="background:'+hex(p)+';color:'+tx(p)+'" aria-pressed="'+(i===brush)+'" aria-label="Pintar com a cor '+LET[i]+'">'+LET[i]+'</button><span class="ln"><b>'+c[i].toLocaleString('pt-BR')+'</b> pontos · '+(c[i]/n*100).toFixed(1).replace('.',',')+'%</span><input type="color" value="'+hex(p)+'" data-i="'+i+'" aria-label="Trocar o tom da cor '+LET[i]+'"></div>').join('');
+  $('#ins').innerHTML=instr().reverse().map(o=>'<li><span class="k">Carr. '+o.k+' '+o.dir+'</span><span class="rs">'+o.runs.map(([v,m])=>'<span class="chip" style="background:'+hex(pal[v])+';color:'+tx(pal[v])+'">'+m+' '+LET[v]+'</span>').join('')+'</span></li>').join('');
+  $('#un').disabled=!undo.length;
+}
+function renderAll(){drawGrid();renderSide()}
+
+function cellAt(e){
+  const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/geo.cw),r=Math.floor((e.clientY-b.top-geo.MT)/geo.ch);
+  return(c>=0&&r>=0&&c<cols&&r<rows)?r*cols+c:-1;
+}
+function paint(i){if(grid[i]!==brush){grid[i]=brush;drawGrid()}}
+cv.addEventListener('pointerdown',e=>{
+  if(!$('#ed').checked||!grid)return;const i=cellAt(e);if(i<0)return;
+  e.preventDefault();undo.push(grid.slice());if(undo.length>50)undo.shift();painting=true;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}paint(i);
+});
+cv.addEventListener('pointermove',e=>{if(painting){const i=cellAt(e);if(i>=0)paint(i)}});
+const stop=()=>{if(painting){painting=false;renderSide()}};
+cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+
+function doUndo(){if(undo.length){grid=undo.pop();renderAll()}}
+$('#un').addEventListener('click',doUndo);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}});
+$('#rs').addEventListener('click',build);
+
+$('#leg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;brush=+b.dataset.i;renderSide();if(!$('#ed').checked){$('#ed').checked=true;setEdit()}msg('Pincel: cor '+LET[brush]+'. Clique ou arraste no gráfico.')});
+$('#leg').addEventListener('input',e=>{if(e.target.type!=='color')return;const i=+e.target.dataset.i;pal[i]=unhex(e.target.value);drawGrid();const sw=e.target.parentNode.querySelector('.sw');sw.style.background=e.target.value;sw.style.color=tx(pal[i])});
+$('#leg').addEventListener('change',e=>{if(e.target.type==='color')renderSide()});
+
+function setEdit(){wrap.classList.toggle('editing',$('#ed').checked)}
+$('#ed').addEventListener('change',setEdit);
+
+function outs(){$('#wo').textContent=$('#w').value;$('#ko').textContent=$('#k').value;$('#pto').textContent=(+$('#pt').value).toFixed(2).replace('.',',');$('#clo').textContent=['nada','leve','média','forte'][+$('#cl').value]}
+let raf=0;const rebuild=()=>{outs();cancelAnimationFrame(raf);raf=requestAnimationFrame(build)};
+['#w','#k','#pt','#cl'].forEach(s=>$(s).addEventListener('input',rebuild));
+['#lt','#gl'].forEach(s=>$(s).addEventListener('change',drawGrid));
+['#bg','#dt'].forEach(s=>$(s).addEventListener('change',build));
+
+function openFile(f){
+  if(!f||!f.type.startsWith('image/')){msg('Escolha um arquivo de imagem (JPG, PNG ou WebP).');return}
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{loadSource(im);URL.revokeObjectURL(u);$('#fname').textContent=f.name};
+  im.onerror=()=>{msg('Não consegui abrir essa imagem. Fotos HEIC do iPhone precisam virar JPG antes.');URL.revokeObjectURL(u)};
+  im.src=u;
+}
+$('#file').addEventListener('change',e=>openFile(e.target.files[0]));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();openFile(e.dataTransfer.files[0])});
+
+$('#ci').addEventListener('click',()=>{
+  cv.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);msg('Imagem copiada. Cole no WhatsApp, Canva ou Word.')}catch(_){msg('O navegador bloqueou a cópia da imagem. Tire um print do gráfico.')}},'image/png');
+});
+$('#cp').addEventListener('click',async()=>{
+  const NL=String.fromCharCode(10);
+  const leg=pal.map((p,i)=>LET[i]+' = '+hex(p)).join(NL);
+  const t=instr().map(o=>'Carr. '+o.k+' ('+o.dir+'): '+o.runs.map(([v,m])=>m+' '+LET[v]).join(', ')).join(NL);
+  try{await navigator.clipboard.writeText('Gráfico '+cols+' × '+rows+' pontos'+NL+NL+leg+NL+NL+t);msg('Receita copiada.')}catch(_){msg('O navegador bloqueou a cópia.')}
+});
+
+function demoImage(){
+  const c=document.createElement('canvas');c.width=480;c.height=420;const g=c.getContext('2d');
+  g.fillStyle='#2f8f9d';g.fillRect(0,0,480,420);
+  g.fillStyle='#ffd166';
+  [[80,70,26],[405,85,18],[400,340,24],[85,345,16]].forEach(([x,y,r])=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}g.closePath();g.fill()});
+  g.fillStyle='#ef5b85';g.beginPath();g.moveTo(240,370);
+  g.bezierCurveTo(90,270,55,150,150,108);g.bezierCurveTo(200,88,235,118,240,150);
+  g.bezierCurveTo(245,118,280,88,330,108);g.bezierCurveTo(425,150,390,270,240,370);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.ellipse(172,160,28,16,-0.6,0,Math.PI*2);g.fill();
+  return c;
+}
+
+function drawSel(c,auto){const s=$('#sel');if(!c||!src){s.hidden=true;$('#clr').hidden=true;return}
+  s.hidden=false;s.classList.toggle('auto',!!auto);$('#clr').hidden=!!auto;
+  s.style.left=c.x/src.w*100+'%';s.style.top=c.y/src.h*100+'%';s.style.width=c.w/src.w*100+'%';s.style.height=c.h/src.h*100+'%'}
+let drag=null;const cb=$('#crop');
+const fr=e=>{const b=cb.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))]};
+const rectOf=(a,b)=>({x:Math.round(Math.min(a[0],b[0])*src.w),y:Math.round(Math.min(a[1],b[1])*src.h),w:Math.round(Math.abs(a[0]-b[0])*src.w),h:Math.round(Math.abs(a[1]-b[1])*src.h)});
+cb.addEventListener('pointerdown',e=>{if(!src)return;e.preventDefault();drag=fr(e);try{cb.setPointerCapture(e.pointerId)}catch(_){}});
+cb.addEventListener('pointermove',e=>{if(drag)drawSel(rectOf(drag,fr(e)),false)});
+const endDrag=e=>{if(!drag)return;const r=rectOf(drag,fr(e));drag=null;
+  if(r.w<src.w*0.05||r.h<src.h*0.05){build();return}
+  manual=r;if($('#bg').checked){$('#bg').checked=false;msg('Fundo liso desligado: com a área marcada, o pelo se confunde com o fundo. Pode religar se quiser.')}build()};
+cb.addEventListener('pointerup',endDrag);cb.addEventListener('pointercancel',()=>{drag=null;build()});
+$('#clr').addEventListener('click',()=>{manual=null;$('#bg').checked=true;build()});
+$('#fr').addEventListener('change',()=>{manual=null;build()});
+const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
+$('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
+const ro=new ResizeObserver(()=>drawGrid());ro.observe(wrap);
+$('#ed').checked=matchMedia('(pointer:fine)').matches;setEdit();outs();
+loadSource(demoImage());
+}
+</script>
+</body>
+</html>
