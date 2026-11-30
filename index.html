@@ -124,15 +124,16 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
       <div class="chips" id="presets" aria-label="Tamanhos prontos"><button type="button" data-cm="8">Chaveiro 8 cm</button><button type="button" data-cm="25">Bolsa 25 cm</button><button type="button" data-cm="40">Almofada 40 cm</button><button type="button" data-cm="60">Tapete 60 cm</button><button type="button" data-cm="120">Manta 120 cm</button></div></div>
 
     <fieldset class="f yarn"><legend class="step">4. Que linha você vai usar?</legend>
+      <label class="opt"><input type="radio" name="yarn" value="amigurumi" data-s="22" data-r="24" checked><span><b>Amigurumi</b><small>linha de amigurumi, agulha de 2 a 2,5 mm</small></span></label>
       <label class="opt"><input type="radio" name="yarn" value="fina" data-s="26" data-r="28"><span><b>Fina</b><small>linha de crochê, agulha de 2 a 2,5 mm</small></span></label>
-      <label class="opt"><input type="radio" name="yarn" value="media" data-s="18" data-r="20" checked><span><b>Média</b><small>barbante nº 4 ou 6, agulha de 3 a 3,5 mm</small></span></label>
+      <label class="opt"><input type="radio" name="yarn" value="media" data-s="18" data-r="20"><span><b>Média</b><small>barbante nº 4 ou 6, agulha de 3 a 3,5 mm</small></span></label>
       <label class="opt"><input type="radio" name="yarn" value="grossa" data-s="13" data-r="14"><span><b>Grossa</b><small>barbante nº 8, agulha de 4 a 5 mm</small></span></label>
       <label class="opt"><input type="radio" name="yarn" value="bemgrossa" data-s="8" data-r="8"><span><b>Bem grossa</b><small>fio de malha, agulha de 7 a 10 mm</small></span></label>
       <label class="opt"><input type="radio" name="yarn" value="medi"><span><b>Eu medi a minha</b><small>para o tamanho sair certinho</small></span></label>
       <div class="custom" id="custom" hidden>
         <small class="lead">Faça um quadradinho de teste com a sua linha e agulha. Com a régua, marque 10 cm e conte.</small>
-        <label class="q" for="gs">Quantos pontos tem em 10 cm, de lado a lado?</label><input type="number" id="gs" min="1" max="80" step="0.5" value="18" inputmode="decimal">
-        <label class="q" for="gr">Quantas carreiras tem em 10 cm, de baixo para cima?</label><input type="number" id="gr" min="1" max="80" step="0.5" value="20" inputmode="decimal">
+        <label class="q" for="gs">Quantos pontos tem em 10 cm, de lado a lado?</label><input type="number" id="gs" min="1" max="80" step="0.5" value="22" inputmode="decimal">
+        <label class="q" for="gr">Quantas carreiras tem em 10 cm, de baixo para cima?</label><input type="number" id="gr" min="1" max="80" step="0.5" value="24" inputmode="decimal">
       </div>
       <small id="yarnnote">O tamanho é aproximado: cada mão crocheta de um jeito. Para acertar em cheio, escolha "Eu medi a minha".</small>
     </fieldset>
