@@ -1,6 +1,6 @@
 # Foto em gráfico de crochê
 
-Transforma uma foto em um gráfico de crochê (grade de pontos coloridos), pronto para tapeçaria, C2C ou pixel crochet. Tudo roda no navegador, sem servidor e sem IA.
+Transforma uma foto em um gráfico de crochê (grade de pontos coloridos), pronto para crochetar. Tudo roda no navegador, sem servidor e sem IA.
 
 ## Como usar
 
@@ -8,7 +8,7 @@ Abra o `index.html` no navegador (ou publique na Vercel/GitHub Pages) e:
 
 1. Escolha uma foto (ou arraste para a página).
 2. Para focar numa parte (um rosto, um objeto, um logo), **arraste na foto** em volta dela.
-3. Informe o **tamanho da peça pronta** em cm e a sua **amostra** (quantos pontos e carreiras cabem em 10 × 10 cm). O app calcula quantos pontos e carreiras o gráfico precisa.
+3. Informe a **medida da sua linha** (quantos pontos e carreiras cabem em 10 cm, num quadradinho de teste) e a **largura da peça pronta** em cm. O app calcula quantos pontos e carreiras o gráfico precisa.
 4. Ajuste o número de cores e a limpeza de pontos soltos.
 5. Corrija detalhes pintando no gráfico com as cores da legenda.
 6. Copie a receita carreira por carreira.
@@ -21,7 +21,7 @@ Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configur
 - **Cores:** k-means no espaço de cor Lab reduz a imagem para poucas cores de linha.
 - **Fundo liso:** as cores que dominam a borda da foto viram uma cor só.
 - **Enquadramento automático:** recorta em volta do assunto separado do fundo.
-- **Tamanho:** largura em pontos = largura em cm ÷ 10 × pontos da amostra; carreiras = altura em cm ÷ 10 × carreiras da amostra. A proporção da amostra também define o formato de cada quadradinho no gráfico.
+- **Tamanho:** largura em pontos = largura em cm ÷ 10 × pontos em 10 cm; carreiras = altura em cm ÷ 10 × carreiras em 10 cm. Essa medida também define o formato de cada quadradinho no gráfico.
 - **Detalhes escuros:** cada ponto guarda também a média dos seus pixels mais escuros; pontos bem mais escuros que a vizinhança (olhos, contornos, letras) ganham uma cor própria e não são apagados pela limpeza.
 - **Limpeza:** remove pontos isolados, que dão trabalho para crochetar.
 - **Receita:** a carreira 1 é a de baixo e começa pela direita (←); nas pares, volta (→).

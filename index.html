@@ -38,7 +38,11 @@ h2{font:600 24px/1.15 Fredoka,Inter,sans-serif;margin:0}
 .sel.auto{border-style:dashed;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
 select{width:100%;font:16px Inter,sans-serif;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .lnk{min-height:32px;padding:0 6px;border:0;background:none;text-decoration:underline;font-size:13px}
-.lb{display:block;font-weight:600;font-size:15px}
+.step{display:block;font:600 17px/1.2 Fredoka,Inter,sans-serif;color:var(--berryd);margin-bottom:6px}
+.f label.step{display:block}
+.f .q{display:block;font-weight:500;font-size:15px;margin:10px 0 4px}
+.lead{margin:0 0 2px}
+.calc{margin:6px 0 0;font-size:15px}.calc b{font:600 18px Fredoka,Inter,sans-serif;color:var(--berryd)}
 .size{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.size .x{padding-top:10px;font-weight:600}
 .f .num{display:flex;flex-direction:column;flex:1;font-weight:500;font-size:13px;color:var(--muted);gap:2px}
 input[type=number]{width:100%;min-height:44px;font:600 18px Fredoka,Inter,sans-serif;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
@@ -91,29 +95,39 @@ ol li .rs{display:flex;flex-wrap:wrap;gap:4px}
 <main class="band" id="tool">
  <div class="tool">
   <aside class="panel" aria-label="Ajustes">
+    <span class="step">1. Escolha a foto</span>
     <label class="drop" id="drop">
       <input type="file" id="file" accept="image/*">
-      <img id="thumb" alt="Foto original">
-      <span><b>Escolher foto</b><small id="fname">Exemplo: coração com estrelas. Também dá pra arrastar a foto aqui.</small></span>
+      <img id="thumb" alt="Foto escolhida">
+      <span><b>Escolher foto</b><small id="fname">Agora tem uma foto de exemplo. Também dá para arrastar a foto para cá.</small></span>
     </label>
-    <div class="f"><label for="fr">Enquadramento</label>
-      <select id="fr"><option value="auto" selected>Automático (assunto principal)</option><option value="full">Foto inteira</option></select>
-      <div class="crop" id="crop"><img id="cropimg" alt="Foto para marcar a área"><div class="sel" id="sel" hidden></div></div>
-      <small>Para focar numa parte (um rosto, um objeto, um logo), <b>arraste na foto</b> em volta dela. <button type="button" class="lnk" id="clr" hidden>Desfazer marcação</button></small></div>
-    <div class="f"><span class="lb">Tamanho da peça pronta</span>
-      <div class="size"><label class="num"><input type="number" id="wcm" min="2" max="400" step="0.5" inputmode="decimal"><span>cm de largura</span></label><span class="x">×</span><label class="num"><input type="number" id="hcm" min="2" max="400" step="0.5" inputmode="decimal"><span>cm de altura</span></label></div>
-      <div class="chips" id="presets" aria-label="Tamanhos prontos"><button type="button" data-cm="8">Chaveiro 8 cm</button><button type="button" data-cm="25">Bolsa 25 cm</button><button type="button" data-cm="40">Almofada 40 cm</button><button type="button" data-cm="60">Tapete 60 cm</button><button type="button" data-cm="120">Manta 120 cm</button></div>
-      <small>Digite a largura ou a altura; a outra medida segue a proporção da foto.</small></div>
-    <div class="f"><span class="lb">Sua amostra: em 10 × 10 cm cabem</span>
-      <div class="size"><label class="num"><input type="number" id="gs" min="1" max="80" step="0.5" value="16" inputmode="decimal"><span>pontos</span></label><label class="num"><input type="number" id="gr" min="1" max="80" step="0.5" value="18" inputmode="decimal"><span>carreiras</span></label></div>
-      <small>Crochete um quadradinho com a mesma linha, agulha e ponto da peça, meça 10 cm e conte. No C2C, conte blocos. Os valores iniciais são só um exemplo.</small></div>
-    <div class="f"><label for="w">Largura em pontos <output id="wo"></output></label><input type="range" id="w" min="10" max="250" value="50"></div>
-    <div class="f"><label for="k">Número de cores <output id="ko"></output></label><input type="range" id="k" min="2" max="16" value="5"></div>
-    <div class="f"><label for="cl">Limpar pontos soltos <output id="clo"></output></label><input type="range" id="cl" min="0" max="3" value="2"></div>
-    <div class="grp"><span class="gt">Deixar fácil de crochetar</span>
-    <label class="ck"><input type="checkbox" id="dt" checked> Realçar detalhes escuros (olhos, contornos, letras)</label>
+
+    <div class="f"><label class="step" for="fr">2. Qual parte da foto?</label>
+      <select id="fr"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
+      <div class="crop" id="crop"><img id="cropimg" alt="Foto: arraste para escolher a parte"><div class="sel" id="sel" hidden></div></div>
+      <small>Ou <b>arraste na foto</b> para escolher você mesma a parte, por exemplo só o rosto. <button type="button" class="lnk" id="clr" hidden>Voltar para a foto toda</button></small></div>
+
+    <div class="f"><span class="step">3. Medida da sua linha</span>
+      <small class="lead">Faça um quadradinho de teste com a linha e a agulha que vai usar. Meça 10 cm com a régua e conte.</small>
+      <label class="q" for="gs">Quantos pontos cabem em 10 cm?</label><input type="number" id="gs" min="1" max="80" step="0.5" value="16" inputmode="decimal">
+      <label class="q" for="gr">Quantas carreiras cabem em 10 cm?</label><input type="number" id="gr" min="1" max="80" step="0.5" value="18" inputmode="decimal">
+      <small>Os números que já estão aí são só um exemplo.</small></div>
+
+    <div class="f"><span class="step">4. Tamanho da peça pronta</span>
+      <label class="q" for="wcm">Largura (em cm)</label><input type="number" id="wcm" min="2" max="400" step="0.5" inputmode="decimal">
+      <p class="calc" id="hcmv"></p>
+      <div class="chips" id="presets" aria-label="Tamanhos prontos"><button type="button" data-cm="8">Chaveiro 8 cm</button><button type="button" data-cm="25">Bolsa 25 cm</button><button type="button" data-cm="40">Almofada 40 cm</button><button type="button" data-cm="60">Tapete 60 cm</button><button type="button" data-cm="120">Manta 120 cm</button></div></div>
+
+    <div class="f"><label for="w">Pontos na largura <output id="wo"></output></label><input type="range" id="w" min="10" max="250" value="50">
+      <small>Muda junto com o tamanho. Pode ajustar aqui também.</small></div>
+    <div class="f"><label for="k">Quantas cores de linha <output id="ko"></output></label><input type="range" id="k" min="2" max="16" value="5"></div>
+    <div class="f"><label for="cl">Tirar pontinhos soltos <output id="clo"></output></label><input type="range" id="cl" min="0" max="3" value="2">
+      <small>Pontinhos sozinhos de uma cor dão trabalho para fazer.</small></div>
+
+    <div class="grp"><span class="gt">Deixar mais fácil de fazer</span>
+    <label class="ck"><input type="checkbox" id="dt" checked> Destacar olhos e contornos</label>
     <label class="ck"><input type="checkbox" id="bg" checked> Fundo de uma cor só</label></div>
-    <label class="ck"><input type="checkbox" id="lt" checked> Letras nas células</label>
+    <label class="ck"><input type="checkbox" id="lt" checked> Mostrar letras nos quadradinhos</label>
     <label class="ck"><input type="checkbox" id="gl" checked> Linha forte a cada 10 pontos</label>
     <label class="ck"><input type="checkbox" id="ed"> Pintar clicando no gráfico</label>
   </aside>
@@ -386,20 +400,19 @@ function sortPal(){
 }
 
 let subjDet=null,manual=null,lastCrop=null;
-// amostra (pontos e carreiras em 10 cm) -> proporção do ponto e medidas em cm
+// medida da linha (pontos e carreiras em 10 cm) -> proporção do ponto e medidas em cm
 function gauge(){const s=Math.max(1,+$('#gs').value||16),r=Math.max(1,+$('#gr').value||18);return{s,r,ratio:s/r}}
 const fmt=v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
 function sizeCm(){const g=gauge();return{w:cols/g.s*10,h:rows/g.r*10}}
 function showSize(){const z=sizeCm(),a=document.activeElement;
-  if(a!==$('#wcm'))$('#wcm').value=Math.round(z.w*10)/10;if(a!==$('#hcm'))$('#hcm').value=Math.round(z.h*10)/10;
+  if(a!==$('#wcm'))$('#wcm').value=Math.round(z.w*10)/10;
+  $('#hcmv').innerHTML='A altura fica com <b>'+fmt(z.h)+' cm</b> (segue o formato da foto).';
   $('#cmv').textContent='≈ '+fmt(z.w)+' × '+fmt(z.h)+' cm'}
 function setCols(n,why){const g=gauge(),want=Math.round(n),c=Math.max(10,Math.min(250,want));
-  if(want>250)msg('Esse tamanho daria '+want+' pontos de largura; o máximo aqui é 250. Use uma linha mais grossa (menos pontos por 10 cm) ou um tamanho menor.');
-  else if(want<10)msg('Esse tamanho daria só '+want+' pontos; o mínimo é 10. Use uma linha mais fina ou um tamanho maior.');
+  if(want>250)msg('Com essa linha, esse tamanho precisaria de '+want+' pontos na largura, e o máximo é 250. Diminua o tamanho ou use uma linha mais grossa.');
+  else if(want<10)msg('Com essa linha, esse tamanho daria só '+want+' pontos, e o mínimo é 10. Aumente o tamanho ou use uma linha mais fina.');
   $('#w').value=c;outs();build()}
 function fromWidth(cm){if(cm>0)setCols(cm/10*gauge().s)}
-// altura em cm -> carreiras -> pontos de largura pela proporção da área usada da foto
-function fromHeight(cm){if(!(cm>0)||!lastCrop)return;const g=gauge();setCols(cm/10*g.r*g.ratio*(lastCrop.w/lastCrop.h))}
 function build(){
   if(!src)return;
   const mode=$('#fr').value;
@@ -409,8 +422,8 @@ function build(){
   cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;
   sortPal();undo=[];brush=0;renderAll();showSize();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
   const notes=[];
-  if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não achei um assunto separado do fundo, usei a foto inteira. Arraste na foto para marcar');
-  if(o.bg&&!res.bgFound)notes.push('o fundo não é uniforme o bastante para virar uma cor só');
+  if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não consegui separar o principal do fundo, então usei a foto toda. Arraste na foto para escolher a parte');
+  if(o.bg&&!res.bgFound)notes.push('o fundo tem cores demais para virar uma cor só');
   $('#note').textContent=notes.length?'Obs.: '+notes.join('; ')+'.':'';
 }
 function drawGrid(){
@@ -486,7 +499,7 @@ $('#leg').addEventListener('change',e=>{if(e.target.type==='color')renderSide()}
 function setEdit(){wrap.classList.toggle('editing',$('#ed').checked)}
 $('#ed').addEventListener('change',setEdit);
 
-function outs(){$('#wo').textContent=$('#w').value;$('#ko').textContent=$('#k').value;$('#clo').textContent=['nada','leve','média','forte'][+$('#cl').value]}
+function outs(){$('#wo').textContent=$('#w').value;$('#ko').textContent=$('#k').value;$('#clo').textContent=['nenhum','pouco','médio','muito'][+$('#cl').value]}
 let raf=0;const rebuild=()=>{outs();cancelAnimationFrame(raf);raf=requestAnimationFrame(build)};
 ['#w','#k','#cl'].forEach(s=>$(s).addEventListener('input',rebuild));
 ['#lt','#gl'].forEach(s=>$(s).addEventListener('change',drawGrid));
@@ -511,7 +524,7 @@ $('#cp').addEventListener('click',async()=>{
   const leg=pal.map((p,i)=>LET[i]+' = '+hex(p)).join(NL);
   const t=instr().map(o=>'Carr. '+o.k+' ('+o.dir+'): '+o.runs.map(([v,m])=>m+' '+LET[v]).join(', ')).join(NL);
   const z=sizeCm(),g=gauge();
-  try{await navigator.clipboard.writeText('Gráfico '+cols+' × '+rows+' pontos'+NL+'Tamanho aproximado: '+fmt(z.w)+' × '+fmt(z.h)+' cm (amostra: '+fmt(g.s)+' pontos × '+fmt(g.r)+' carreiras em 10 cm)'+NL+NL+leg+NL+NL+t);msg('Receita copiada.')}catch(_){msg('O navegador bloqueou a cópia.')}
+  try{await navigator.clipboard.writeText('Gráfico '+cols+' × '+rows+' pontos'+NL+'Tamanho aproximado: '+fmt(z.w)+' × '+fmt(z.h)+' cm (com '+fmt(g.s)+' pontos e '+fmt(g.r)+' carreiras a cada 10 cm)'+NL+NL+leg+NL+NL+t);msg('Receita copiada.')}catch(_){msg('O navegador bloqueou a cópia.')}
 });
 
 function demoImage(){
@@ -536,18 +549,16 @@ cb.addEventListener('pointerdown',e=>{if(!src)return;e.preventDefault();drag=fr(
 cb.addEventListener('pointermove',e=>{if(drag)drawSel(rectOf(drag,fr(e)),false)});
 const endDrag=e=>{if(!drag)return;const r=rectOf(drag,fr(e));drag=null;
   if(r.w<src.w*0.05||r.h<src.h*0.05){build();return}
-  manual=r;if($('#bg').checked){$('#bg').checked=false;msg('Fundo liso desligado: com a área marcada, o assunto se confunde com o fundo. Pode religar se quiser.')}build()};
+  manual=r;if($('#bg').checked){$('#bg').checked=false;msg('Desliguei o "fundo de uma cor só" porque, com uma parte escolhida, ele pode apagar o desenho. Pode religar se quiser.')}build()};
 cb.addEventListener('pointerup',endDrag);cb.addEventListener('pointercancel',()=>{drag=null;build()});
 $('#clr').addEventListener('click',()=>{manual=null;$('#bg').checked=true;build()});
 $('#fr').addEventListener('change',()=>{manual=null;build()});
 let sizeT=0;const later=f=>{clearTimeout(sizeT);sizeT=setTimeout(f,450)};
 $('#wcm').addEventListener('input',e=>later(()=>fromWidth(parseFloat(e.target.value))));
-$('#hcm').addEventListener('input',e=>later(()=>fromHeight(parseFloat(e.target.value))));
-['#wcm','#hcm'].forEach(s=>$(s).addEventListener('blur',()=>{clearTimeout(sizeT);showSize()}));
+$('#wcm').addEventListener('blur',()=>{clearTimeout(sizeT);showSize()});
 $('#wcm').addEventListener('change',e=>{clearTimeout(sizeT);fromWidth(parseFloat(e.target.value))});
-$('#hcm').addEventListener('change',e=>{clearTimeout(sizeT);fromHeight(parseFloat(e.target.value))});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fromWidth(+b.dataset.cm)});
-// mudar a amostra mantém o tamanho em cm e recalcula os pontos
+// mudar a medida da linha mantém o tamanho em cm e recalcula os pontos
 const gaugeChange=()=>{const w=parseFloat($('#wcm').value);try{localStorage.setItem('gc-gauge',JSON.stringify([$('#gs').value,$('#gr').value]))}catch(_){}
   if(w>0)fromWidth(w);else build()};
 ['#gs','#gr'].forEach(s=>$(s).addEventListener('change',gaugeChange));
