@@ -7,12 +7,13 @@ Transforma uma foto em um gráfico de crochê (grade de pontos coloridos), pront
 Abra o `index.html` no navegador (ou publique na Vercel/GitHub Pages) e:
 
 1. Escolha uma foto (ou arraste para a página).
-2. Para um rosto nítido, **arraste na foto** em volta do rosto do animal.
-3. Ajuste a largura em pontos, o número de cores e a limpeza de pontos soltos.
-4. Corrija detalhes pintando no gráfico com as cores da legenda.
-5. Copie a receita carreira por carreira.
+2. Para focar numa parte (um rosto, um objeto, um logo), **arraste na foto** em volta dela.
+3. Informe o **tamanho da peça pronta** em cm e a sua **amostra** (quantos pontos e carreiras cabem em 10 × 10 cm). O app calcula quantos pontos e carreiras o gráfico precisa.
+4. Ajuste o número de cores e a limpeza de pontos soltos.
+5. Corrija detalhes pintando no gráfico com as cores da legenda.
+6. Copie a receita carreira por carreira.
 
-Configuração recomendada para começar: 50 pontos, 5 cores, limpeza média, proporção 1 (C2C).
+Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configuração recomendada para começar: 5 cores e limpeza média.
 
 ## Como funciona
 
@@ -20,13 +21,14 @@ Configuração recomendada para começar: 50 pontos, 5 cores, limpeza média, pr
 - **Cores:** k-means no espaço de cor Lab reduz a imagem para poucas cores de linha.
 - **Fundo liso:** as cores que dominam a borda da foto viram uma cor só.
 - **Enquadramento automático:** recorta em volta do assunto separado do fundo.
-- **Traços do rosto:** cada ponto guarda também a média dos seus pixels mais escuros; pontos bem mais escuros que a vizinhança (olhos, focinho) ganham uma cor própria e não são apagados pela limpeza.
+- **Tamanho:** largura em pontos = largura em cm ÷ 10 × pontos da amostra; carreiras = altura em cm ÷ 10 × carreiras da amostra. A proporção da amostra também define o formato de cada quadradinho no gráfico.
+- **Detalhes escuros:** cada ponto guarda também a média dos seus pixels mais escuros; pontos bem mais escuros que a vizinhança (olhos, contornos, letras) ganham uma cor própria e não são apagados pela limpeza.
 - **Limpeza:** remove pontos isolados, que dão trabalho para crochetar.
 - **Receita:** a carreira 1 é a de baixo e começa pela direita (←); nas pares, volta (→).
 
 ## Limitações conhecidas
 
-- Em animais pretos, os olhos não se separam do pelo; pinte à mão.
-- O enquadramento automático erra com vários animais ou fundo muito variado; marque a área na foto.
+- Detalhes escuros sobre áreas escuras (olhos num animal preto, por exemplo) não se separam; pinte à mão.
+- O enquadramento automático erra com vários assuntos ou fundo muito variado; marque a área na foto.
 - Fotos HEIC do iPhone precisam ser convertidas para JPG.
 - Ainda não exporta PDF.
