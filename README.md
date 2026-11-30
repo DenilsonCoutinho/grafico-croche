@@ -8,7 +8,7 @@ Abra o `index.html` no navegador (ou publique na Vercel/GitHub Pages) e:
 
 1. Escolha uma foto (ou arraste para a página).
 2. Para focar numa parte (um rosto, um objeto, um logo), **arraste na foto** em volta dela.
-3. Diga a **largura ou a altura da peça pronta** em cm (a outra medida segue o formato da foto). O app calcula quantos pontos e carreiras o gráfico precisa, para linha de amigurumi com agulha de 2 a 2,5 mm.
+3. Diga a **largura ou a altura da peça pronta** em cm (a outra medida segue o formato da foto). O app calcula quantos pontos e carreiras o gráfico precisa, para linha de amigurumi, conforme a agulha escolhida (2 a 4 mm; 3,5 mm já vem marcada).
 4. Ajuste o número de cores e a limpeza de pontos soltos.
 5. Corrija detalhes pintando no gráfico com as cores da legenda.
 6. Copie a receita carreira por carreira.
@@ -30,7 +30,7 @@ Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configur
 
 ## Limitações conhecidas
 
-- O tamanho usa 22 pontos × 24 carreiras em 10 cm (linha de amigurumi, ponto baixo). É aproximado; cada mão crocheta de um jeito.
+- O tamanho usa uma estimativa de pontos × carreiras em 10 cm para linha de amigurumi em ponto baixo, por agulha: 2 mm 26 × 28, 2,5 mm 23 × 25, 3 mm 21 × 23, 3,5 mm 19 × 21, 4 mm 17 × 19. É aproximado; cada mão crocheta de um jeito.
 
 - Detalhes escuros sobre áreas escuras (olhos num animal preto, por exemplo) não se separam; pinte à mão.
 - O enquadramento automático erra com vários assuntos ou fundo muito variado; marque a área na foto.
