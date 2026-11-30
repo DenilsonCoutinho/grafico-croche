@@ -186,7 +186,7 @@ function loadSource(img){
   wctx.fillStyle='#fff';wctx.fillRect(0,0,work.width,work.height);wctx.drawImage(img,0,0,work.width,work.height);
   src={w:work.width,h:work.height,d:wctx.getImageData(0,0,work.width,work.height).data};
   $('#thumb').src=work.toDataURL('image/jpeg',0.8);
-  subjDet=findSubject(src,false);manual=null;$('#cropimg').src=$('#thumb').src;
+  subjDet=findSubject(src,false);manual=null;drawKey='';$('#cropimg').src=$('#thumb').src;
   build();
 }
 
@@ -350,11 +350,53 @@ function clean(grid,cols,rows,s,lock){
   }
 }
 
+// desenho (cores chapadas) ou foto? mede quanto dos pixels fica bem perto de poucas cores
+function isDrawing(src,cr){
+  const d=src.d,W=src.w,step=Math.max(1,Math.floor(Math.sqrt(cr.w*cr.h/20000))),pts=[];
+  for(let y=cr.y;y<cr.y+cr.h;y+=step)for(let x=cr.x;x<cr.x+cr.w;x+=step){const i=(y*W+x)*4;pts.push(...rgb2lab(d[i],d[i+1],d[i+2]))}
+  const P=new Float32Array(pts),np=P.length/3,{cent}=kmeans(P,np,Math.min(8,np));let ok=0;
+  for(let i=0;i<np;i++){let b=Infinity;for(const c of cent){const a=P[i*3]-c[0],e=P[i*3+1]-c[1],f=P[i*3+2]-c[2],v=a*a+e*e+f*f;if(v<b)b=v}if(b<64)ok++}
+  return ok/np;
+}
+
+// quantas cores um desenho tem de verdade (junta tons quase iguais, ignora cores mínimas)
+function countColors(src,cr){
+  const d=src.d,W=src.w,step=Math.max(1,Math.floor(Math.sqrt(cr.w*cr.h/20000))),pts=[];
+  for(let y=cr.y;y<cr.y+cr.h;y+=step)for(let x=cr.x;x<cr.x+cr.w;x+=step){const i=(y*W+x)*4;pts.push(...rgb2lab(d[i],d[i+1],d[i+2]))}
+  const P=new Float32Array(pts),np=P.length/3,{cent,assign}=kmeans(P,np,Math.min(12,np)),cnt=new Array(cent.length).fill(0);
+  for(let i=0;i<np;i++)cnt[assign[i]]++;
+  const keep=[];cent.forEach((c,k)=>{if(cnt[k]/np<0.004)return;if(keep.some(q=>(q[0]-c[0])**2+(q[1]-c[1])**2+(q[2]-c[2])**2<15*15))return;keep.push(c)});
+  return Math.max(2,Math.min(12,keep.length));
+}
+// modo nítido: cada ponto recebe a cor que MAIS aparece nele (não a média),
+// com prioridade para cores escuras e finas (contorno, olhos), para desenhos e peças pequenas
+function processCrisp(src,cr,cols,rows,K,cleanS){
+  const d=src.d,W=src.w,n=cols*rows;
+  // amostra de pixels da área para achar as cores
+  const step=Math.max(1,Math.floor(Math.sqrt(cr.w*cr.h/40000)));const pts=[];
+  for(let y=cr.y;y<cr.y+cr.h;y+=step)for(let x=cr.x;x<cr.x+cr.w;x+=step){const i=(y*W+x)*4;pts.push(...rgb2lab(d[i],d[i+1],d[i+2]))}
+  const P=new Float32Array(pts),np=P.length/3,km=kmeans(P,np,Math.min(K,np)),C=km.cent,Kc=C.length;
+  // quanto cada cor ocupa na área: cores raras e escuras ganham peso (traços finos)
+  const share=new Float32Array(Kc);for(let i=0;i<np;i++)share[km.assign[i]]++;for(let k=0;k<Kc;k++)share[k]/=np;
+  const wgt=C.map((c,k)=>(c[0]<35?2.6:1)*(share[k]<0.12?1.6:1));
+  const near=(L,a,b)=>{let bk=0,bd=Infinity;for(let k=0;k<Kc;k++){const e=L-C[k][0],f=a-C[k][1],g=b-C[k][2],v=e*e+f*f+g*g;if(v<bd){bd=v;bk=k}}return bk};
+  const cache=new Map(),grid=new Uint8Array(n),hist=new Float32Array(Kc),lock=new Uint8Array(n);
+  for(let r=0;r<rows;r++){const y0=cr.y+Math.floor(r*cr.h/rows),y1=Math.max(y0+1,cr.y+Math.floor((r+1)*cr.h/rows));
+    for(let c=0;c<cols;c++){const x0=cr.x+Math.floor(c*cr.w/cols),x1=Math.max(x0+1,cr.x+Math.floor((c+1)*cr.w/cols));hist.fill(0);let tot=0;
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*W+x)*4,key=(d[i]>>2)<<12|(d[i+1]>>2)<<6|(d[i+2]>>2);let k=cache.get(key);
+        if(k===undefined){const l=rgb2lab(d[i],d[i+1],d[i+2]);k=near(l[0],l[1],l[2]);cache.set(key,k)}hist[k]++;tot++}
+      let bk=0,bs=-1;for(let k=0;k<Kc;k++){const sc=hist[k]*wgt[k];if(sc>bs){bs=sc;bk=k}}
+      grid[r*cols+c]=bk;if(C[bk][0]<35&&hist[bk]/tot>=0.15)lock[r*cols+c]=1}}
+  clean(grid,cols,rows,Math.min(cleanS,1),lock);
+  return{grid,pal:C.map(c=>lab2rgb(c[0],c[1],c[2]))};
+}
+
 // o: {cols,K,ratio,clean,bg,frame}
 function processImg(src,o){
   const det=o.det!==undefined?o.det:findSubject(src,o.frame==='face');
   const cr=o.crop||(o.frame&&det&&det.crop)||{x:0,y:0,w:src.w,h:src.h};
   const cols=o.cols,rows=Math.max(2,Math.round(cols*(cr.h/cr.w)/o.ratio)),n=cols*rows;
+  if(o.crisp){const q=processCrisp(src,cr,cols,rows,o.K,o.clean);return{cols,rows,grid:q.grid,pal:q.pal,crop:cr,bgFound:false}}
   const labs=sample(src,cr,cols,rows);
   let grid,pal,mask=null;
   if(o.bg&&o.K>=2){
@@ -398,7 +440,7 @@ function sortPal(){
   order.forEach((o,i)=>map[o]=i);for(let i=0;i<grid.length;i++)grid[i]=map[grid[i]];pal=order.map(o=>pal[o]);
 }
 
-let subjDet=null,manual=null,lastCrop=null,done=new Set();
+let subjDet=null,manual=null,lastCrop=null,done=new Set(),drawing=false,drawKey='';
 // carreiras feitas: guardadas por foto + tamanho do gráfico
 const doneKey=()=>'gc-done|'+($('#fname').textContent||'')+'|'+cols+'x'+rows;
 function loadDone(){done=new Set();try{const v=JSON.parse(localStorage.getItem(doneKey())||'[]');v.forEach(k=>{if(k>=1&&k<=rows)done.add(k)})}catch(_){}}
@@ -427,12 +469,17 @@ function build(){
   const mode=$('#fr').value;
   const o={cols:+$('#w').value,K:+$('#k').value,ratio:gauge().ratio,clean:+$('#cl').value,bg:!manual&&mode==='auto',detail:true,
     det:subjDet,frame:(!manual&&mode==='auto')?'body':false,crop:manual};
+  const cr=o.crop||(o.frame&&subjDet&&subjDet.crop)||{x:0,y:0,w:src.w,h:src.h},ck=cr.x+','+cr.y+','+cr.w+','+cr.h;
+  if(drawKey!==ck){drawKey=ck;drawing=isDrawing(src,cr)>=0.88;
+    if(drawing){$('#k').value=countColors(src,cr);outs();o.K=+$('#k').value}}
+  o.crisp=drawing;
   const res=processImg(src,o);
   cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;loadDone();
   sortPal();undo=[];brush=0;renderAll();showSize();toNext();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
   const notes=[];
+  if(drawing)notes.push('é um desenho, então cada ponto pega a cor que mais aparece nele, com prioridade para o contorno e os olhos');
   if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não consegui separar o principal do fundo, então usei a foto toda. Arraste na foto para escolher a parte');
-  $('#note').textContent=notes.length?'Obs.: '+notes.join('; ')+'.':'';
+  $('#note').textContent=notes.length?notes.map(t=>t[0].toUpperCase()+t.slice(1)).join('. ')+'.':'';
 }
 function drawGrid(){
   if(!grid)return;

@@ -24,6 +24,7 @@ Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configur
 - **Enquadramento automático:** recorta em volta do assunto separado do fundo.
 - **Tamanho:** largura em pontos = largura em cm ÷ 10 × pontos em 10 cm; carreiras = altura em cm ÷ 10 × carreiras em 10 cm. Essa medida também define o formato de cada quadradinho no gráfico.
 - **Detalhes escuros:** cada ponto guarda também a média dos seus pixels mais escuros; pontos bem mais escuros que a vizinhança (olhos, contornos, letras) ganham uma cor própria e não são apagados pela limpeza.
+- **Desenhos ficam nítidos:** o app detecta quando a imagem é um desenho (cores chapadas e contorno). Nesse caso, cada ponto pega a cor que mais aparece nele, e não a média, com prioridade para o contorno e os olhos. Ele também conta sozinho quantas cores o desenho tem. Isso deixa nítidas até peças pequenas, como 10 × 10 cm (22 × 24 pontos).
 - **Limpeza:** remove pontos isolados, que dão trabalho para crochetar.
 - **Receita:** a carreira 1 é a de baixo e começa pela direita (←); nas pares, volta (→).
 
