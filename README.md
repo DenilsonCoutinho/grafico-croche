@@ -8,7 +8,7 @@ Abra o `index.html` no navegador (ou publique na Vercel/GitHub Pages) e:
 
 1. Escolha uma foto (ou arraste para a página).
 2. Para focar numa parte (um rosto, um objeto, um logo), **arraste na foto** em volta dela.
-3. Diga a **largura da peça pronta** em cm. O app calcula quantos pontos e carreiras o gráfico precisa, para linha de amigurumi com agulha de 2 a 2,5 mm.
+3. Diga a **largura ou a altura da peça pronta** em cm (a outra medida segue o formato da foto). O app calcula quantos pontos e carreiras o gráfico precisa, para linha de amigurumi com agulha de 2 a 2,5 mm.
 4. Ajuste o número de cores e a limpeza de pontos soltos.
 5. Corrija detalhes pintando no gráfico com as cores da legenda.
 6. Copie a receita carreira por carreira.
