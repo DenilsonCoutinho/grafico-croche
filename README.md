@@ -12,6 +12,7 @@ Abra o `index.html` no navegador (ou publique na Vercel/GitHub Pages) e:
 4. Ajuste o número de cores e a limpeza de pontos soltos.
 5. Corrija detalhes pintando no gráfico com as cores da legenda.
 6. Copie a receita carreira por carreira.
+7. Enquanto crocheta, **marque cada carreira que terminar**: ela fica riscada na lista e apagada no gráfico, a próxima aparece destacada e o progresso fica salvo no navegador.
 
 Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configuração recomendada para começar: 5 cores e limpeza média.
 
@@ -19,7 +20,7 @@ Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configur
 
 - **Grade:** a foto é dividida em blocos; cada bloco vira um ponto.
 - **Cores:** k-means no espaço de cor Lab reduz a imagem para poucas cores de linha.
-- **Fundo liso:** as cores que dominam a borda da foto viram uma cor só.
+- **Fundo liso:** quando o app enquadra a foto sozinho, as cores que dominam a borda viram uma cor só.
 - **Enquadramento automático:** recorta em volta do assunto separado do fundo.
 - **Tamanho:** largura em pontos = largura em cm ÷ 10 × pontos em 10 cm; carreiras = altura em cm ÷ 10 × carreiras em 10 cm. Essa medida também define o formato de cada quadradinho no gráfico.
 - **Detalhes escuros:** cada ponto guarda também a média dos seus pixels mais escuros; pontos bem mais escuros que a vizinhança (olhos, contornos, letras) ganham uma cor própria e não são apagados pela limpeza.

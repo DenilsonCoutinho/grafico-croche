@@ -58,7 +58,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--berry);margin:0}
 .res span{color:var(--muted)}
 .zoom{display:flex;align-items:center;gap:6px;margin-left:auto}.zoom button{min-width:44px;padding:0 12px;font-size:18px}.zoom #zf{font-size:14px}.zoom span#zv{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
 .note{margin:-6px 0 0;color:var(--muted);font-size:14px}.note:empty{display:none}
-.grp{display:grid;gap:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}.gt{font-weight:600;font-size:15px;margin-bottom:2px}
 .wrap{color:var(--muted);overflow:auto;max-height:78vh;border-radius:12px;background:var(--card);padding:8px;border:1px solid var(--line)}
 .wrap canvas{display:block;margin:0 auto}
 .editing canvas{touch-action:none;cursor:crosshair}
@@ -77,10 +76,16 @@ button.pri{background:var(--berry);color:#fff}
 .sw{width:44px;height:44px;padding:0;border-radius:10px;border:1px solid rgba(0,0,0,.2);font:600 18px Fredoka,Inter,sans-serif;flex:none}
 .ln{flex:1;font-size:15px}.ln b{font-variant-numeric:tabular-nums}
 .lg input[type=color]{width:44px;height:36px;border:0;background:none;padding:0;cursor:pointer;flex:none}
-ol{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+ol{position:relative;list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;background:var(--card);border-radius:14px;border:1px solid var(--line)}
 ol li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line)}
-ol li .k{flex:none;width:5.6em;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+ol li .k{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 ol li .rs{display:flex;flex-wrap:wrap;gap:4px}
+ol li .k{display:flex;gap:8px;align-items:center;cursor:pointer;width:7.4em}
+ol li .k input{width:22px;height:22px;accent-color:var(--berry);flex:none;margin:0}
+ol li.done{background:light-dark(#f3f3f3,#1d161f)}ol li.done .rs{opacity:.35}ol li.done .k span{text-decoration:line-through;color:var(--muted)}
+ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
+.prog{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px}.prog b{font:600 20px Fredoka,Inter,sans-serif;color:var(--berryd)}
+.bar{flex:1 1 160px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--berry)}
 .chip{font:600 13px/1 Inter,sans-serif;padding:6px 7px;border-radius:7px;white-space:nowrap;border:1px solid rgba(0,0,0,.15)}
 @media(max-width:860px){.tool,.cols{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
 @media(prefers-reduced-motion:no-preference){.wrap canvas{animation:in .35s ease-out}@keyframes in{from{opacity:.4}}}
@@ -124,11 +129,6 @@ ol li .rs{display:flex;flex-wrap:wrap;gap:4px}
     <div class="f"><label for="cl">Tirar pontinhos soltos <output id="clo"></output></label><input type="range" id="cl" min="0" max="3" value="2">
       <small>Pontinhos sozinhos de uma cor dão trabalho para fazer.</small></div>
 
-    <div class="grp"><span class="gt">Deixar mais fácil de fazer</span>
-    <label class="ck"><input type="checkbox" id="dt" checked> Destacar olhos e contornos</label>
-    <label class="ck"><input type="checkbox" id="bg" checked> Fundo de uma cor só</label></div>
-    <label class="ck"><input type="checkbox" id="lt" checked> Mostrar letras nos quadradinhos</label>
-    <label class="ck"><input type="checkbox" id="gl" checked> Linha forte a cada 10 pontos</label>
     <label class="ck"><input type="checkbox" id="ed"> Pintar clicando no gráfico</label>
   </aside>
 
@@ -155,7 +155,8 @@ ol li .rs{display:flex;flex-wrap:wrap;gap:4px}
   </div>
   <div>
     <div class="hrow"><h2>Carreira por carreira</h2><button id="cp">Copiar receita</button></div>
-    <p class="hint">A carreira 1 é a de baixo e começa pela direita (←). Nas pares, você volta (→). Se você crocheta com a mão esquerda, inverta as setas.</p>
+    <p class="hint">A carreira 1 é a de baixo do gráfico e começa pela direita (←). Nas pares, você volta (→). Se você crocheta com a mão esquerda, inverta as setas. <b>Marque cada carreira que terminar</b>: o app guarda onde você parou.</p>
+    <div class="prog"><span id="progt"></span><span class="bar"><i id="progb"></i></span><button type="button" id="undone">Desmarcar todas</button></div>
     <ol id="ins"></ol>
   </div>
 </div></section>
@@ -187,7 +188,7 @@ function loadSource(img){
   wctx.fillStyle='#fff';wctx.fillRect(0,0,work.width,work.height);wctx.drawImage(img,0,0,work.width,work.height);
   src={w:work.width,h:work.height,d:wctx.getImageData(0,0,work.width,work.height).data};
   $('#thumb').src=work.toDataURL('image/jpeg',0.8);
-  subjDet=findSubject(src,false);manual=null;$('#bg').checked=true;$('#cropimg').src=$('#thumb').src;
+  subjDet=findSubject(src,false);manual=null;$('#cropimg').src=$('#thumb').src;
   build();
 }
 
@@ -399,7 +400,13 @@ function sortPal(){
   order.forEach((o,i)=>map[o]=i);for(let i=0;i<grid.length;i++)grid[i]=map[grid[i]];pal=order.map(o=>pal[o]);
 }
 
-let subjDet=null,manual=null,lastCrop=null;
+let subjDet=null,manual=null,lastCrop=null,done=new Set();
+// carreiras feitas: guardadas por foto + tamanho do gráfico
+const doneKey=()=>'gc-done|'+($('#fname').textContent||'')+'|'+cols+'x'+rows;
+function loadDone(){done=new Set();try{const v=JSON.parse(localStorage.getItem(doneKey())||'[]');v.forEach(k=>{if(k>=1&&k<=rows)done.add(k)})}catch(_){}}
+function saveDone(){try{localStorage.setItem(doneKey(),JSON.stringify([...done]))}catch(_){}}
+function toNext(){const ol=$('#ins'),el=document.getElementById('row-'+nextRow());if(el)ol.scrollTop=Math.max(0,el.offsetTop-ol.clientHeight/3)}
+function nextRow(){for(let k=1;k<=rows;k++)if(!done.has(k))return k;return 0}
 // medida da linha (pontos e carreiras em 10 cm) -> proporção do ponto e medidas em cm
 function gauge(){const s=Math.max(1,+$('#gs').value||16),r=Math.max(1,+$('#gr').value||18);return{s,r,ratio:s/r}}
 const fmt=v=>(Math.round(v*10)/10).toLocaleString('pt-BR');
@@ -416,14 +423,13 @@ function fromWidth(cm){if(cm>0)setCols(cm/10*gauge().s)}
 function build(){
   if(!src)return;
   const mode=$('#fr').value;
-  const o={cols:+$('#w').value,K:+$('#k').value,ratio:gauge().ratio,clean:+$('#cl').value,bg:$('#bg').checked,detail:$('#dt').checked,
+  const o={cols:+$('#w').value,K:+$('#k').value,ratio:gauge().ratio,clean:+$('#cl').value,bg:!manual&&mode==='auto',detail:true,
     det:subjDet,frame:(!manual&&mode==='auto')?'body':false,crop:manual};
   const res=processImg(src,o);
-  cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;
-  sortPal();undo=[];brush=0;renderAll();showSize();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
+  cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;loadDone();
+  sortPal();undo=[];brush=0;renderAll();showSize();toNext();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
   const notes=[];
   if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não consegui separar o principal do fundo, então usei a foto toda. Arraste na foto para escolher a parte');
-  if(o.bg&&!res.bgFound)notes.push('o fundo tem cores demais para virar uma cor só');
   $('#note').textContent=notes.length?'Obs.: '+notes.join('; ')+'.':'';
 }
 function drawGrid(){
@@ -436,16 +442,11 @@ function drawGrid(){
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);geo={cw,ch,MT};ctx.clearRect(0,0,W,H);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){ctx.fillStyle='rgb('+pal[grid[r*cols+c]]+')';ctx.fillRect(c*cw,MT+r*ch,cw+0.6,ch+0.6)}
-  if(cw>=5){ctx.strokeStyle='rgba(0,0,0,.16)';ctx.lineWidth=0.6;ctx.beginPath();
+  if(cw>=6){ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=0.5;ctx.beginPath();
     for(let c=0;c<=cols;c++){ctx.moveTo(c*cw,MT);ctx.lineTo(c*cw,MT+rows*ch)}
     for(let r=0;r<=rows;r++){ctx.moveTo(0,MT+r*ch);ctx.lineTo(cols*cw,MT+r*ch)}ctx.stroke()}
-  if($('#gl').checked){ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1.3;ctx.beginPath();
-    for(let k=0;k<=cols;k+=10){const x=(cols-k)*cw;ctx.moveTo(x,MT);ctx.lineTo(x,MT+rows*ch)}
-    for(let k=0;k<=rows;k+=10){const y=MT+(rows-k)*ch;ctx.moveTo(0,y);ctx.lineTo(cols*cw,y)}ctx.stroke()}
-  if($('#lt').checked&&cw>=11&&ch>=11){
-    ctx.font='600 '+Math.floor(Math.min(cw,ch)*0.6)+'px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const v=grid[r*cols+c];ctx.fillStyle=tx(pal[v]);ctx.fillText(LET[v],c*cw+cw/2,MT+r*ch+ch/2+0.5)}
-  }
+  if(done.size){ctx.fillStyle='rgba(255,255,255,.62)';for(const k of done)ctx.fillRect(0,MT+(rows-k)*ch,cols*cw,ch)}
+  const nx=nextRow();if(nx&&done.size){ctx.strokeStyle='#c93a64';ctx.lineWidth=2;ctx.strokeRect(1,MT+(rows-nx)*ch+1,cols*cw-2,ch-2)}
   ctx.fillStyle=getComputedStyle(wrap).color;ctx.font='500 10px Inter,sans-serif';ctx.textBaseline='middle';
   ctx.textAlign='left';const step=ch>=12?1:ch>=6?5:10;
   for(let k=1;k<=rows;k++)if(k===1||k%step===0)ctx.fillText(k,cols*cw+5,MT+(rows-k)*ch+ch/2);
@@ -468,8 +469,14 @@ function renderSide(){
   $('#dim').textContent=cols+' × '+rows+' pontos';
   $('#tot').textContent=n.toLocaleString('pt-BR')+' pontos no total · '+c.filter(x=>x>0).length+' cores';
   $('#leg').innerHTML=pal.map((p,i)=>'<div class="lg'+(i===brush?' on':'')+'"><button class="sw" data-i="'+i+'" style="background:'+hex(p)+';color:'+tx(p)+'" aria-pressed="'+(i===brush)+'" aria-label="Pintar com a cor '+LET[i]+'">'+LET[i]+'</button><span class="ln"><b>'+c[i].toLocaleString('pt-BR')+'</b> pontos · '+(c[i]/n*100).toFixed(1).replace('.',',')+'%</span><input type="color" value="'+hex(p)+'" data-i="'+i+'" aria-label="Trocar o tom da cor '+LET[i]+'"></div>').join('');
-  $('#ins').innerHTML=instr().reverse().map(o=>'<li><span class="k">Carr. '+o.k+' '+o.dir+'</span><span class="rs">'+o.runs.map(([v,m])=>'<span class="chip" style="background:'+hex(pal[v])+';color:'+tx(pal[v])+'">'+m+' '+LET[v]+'</span>').join('')+'</span></li>').join('');
+  renderRows();
   $('#un').disabled=!undo.length;
+}
+function renderRows(){
+  const nx=nextRow();
+  $('#progt').innerHTML='Feitas: <b>'+done.size+'</b> de '+rows+' carreiras'+(nx?' · próxima: <b>'+nx+'</b>':' · <b>peça pronta!</b>');
+  $('#progb').style.width=(done.size/rows*100)+'%';
+  $('#ins').innerHTML=instr().map(o=>'<li class="'+(done.has(o.k)?'done':o.k===nx?'next':'')+'" id="row-'+o.k+'"><label class="k"><input type="checkbox" data-k="'+o.k+'"'+(done.has(o.k)?' checked':'')+' aria-label="Carreira '+o.k+' feita"><span>Carr. '+o.k+' '+o.dir+'</span></label><span class="rs">'+o.runs.map(([v,m])=>'<span class="chip" style="background:'+hex(pal[v])+';color:'+tx(pal[v])+'">'+m+' '+LET[v]+'</span>').join('')+'</span></li>').join('');
 }
 function renderAll(){drawGrid();renderSide()}
 
@@ -502,13 +509,11 @@ $('#ed').addEventListener('change',setEdit);
 function outs(){$('#wo').textContent=$('#w').value;$('#ko').textContent=$('#k').value;$('#clo').textContent=['nenhum','pouco','médio','muito'][+$('#cl').value]}
 let raf=0;const rebuild=()=>{outs();cancelAnimationFrame(raf);raf=requestAnimationFrame(build)};
 ['#w','#k','#cl'].forEach(s=>$(s).addEventListener('input',rebuild));
-['#lt','#gl'].forEach(s=>$(s).addEventListener('change',drawGrid));
-['#bg','#dt'].forEach(s=>$(s).addEventListener('change',build));
 
 function openFile(f){
   if(!f||!f.type.startsWith('image/')){msg('Escolha um arquivo de imagem (JPG, PNG ou WebP).');return}
   const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{loadSource(im);URL.revokeObjectURL(u);$('#fname').textContent=f.name};
+  im.onload=()=>{$('#fname').textContent=f.name;loadSource(im);URL.revokeObjectURL(u)};
   im.onerror=()=>{msg('Não consegui abrir essa imagem. Fotos HEIC do iPhone precisam virar JPG antes.');URL.revokeObjectURL(u)};
   im.src=u;
 }
@@ -549,9 +554,9 @@ cb.addEventListener('pointerdown',e=>{if(!src)return;e.preventDefault();drag=fr(
 cb.addEventListener('pointermove',e=>{if(drag)drawSel(rectOf(drag,fr(e)),false)});
 const endDrag=e=>{if(!drag)return;const r=rectOf(drag,fr(e));drag=null;
   if(r.w<src.w*0.05||r.h<src.h*0.05){build();return}
-  manual=r;if($('#bg').checked){$('#bg').checked=false;msg('Desliguei o "fundo de uma cor só" porque, com uma parte escolhida, ele pode apagar o desenho. Pode religar se quiser.')}build()};
+  manual=r;build()};
 cb.addEventListener('pointerup',endDrag);cb.addEventListener('pointercancel',()=>{drag=null;build()});
-$('#clr').addEventListener('click',()=>{manual=null;$('#bg').checked=true;build()});
+$('#clr').addEventListener('click',()=>{manual=null;build()});
 $('#fr').addEventListener('change',()=>{manual=null;build()});
 let sizeT=0;const later=f=>{clearTimeout(sizeT);sizeT=setTimeout(f,450)};
 $('#wcm').addEventListener('input',e=>later(()=>fromWidth(parseFloat(e.target.value))));
@@ -563,6 +568,10 @@ const gaugeChange=()=>{const w=parseFloat($('#wcm').value);try{localStorage.setI
   if(w>0)fromWidth(w);else build()};
 ['#gs','#gr'].forEach(s=>$(s).addEventListener('change',gaugeChange));
 try{const g=JSON.parse(localStorage.getItem('gc-gauge')||'null');if(g){$('#gs').value=g[0];$('#gr').value=g[1]}}catch(_){}
+$('#ins').addEventListener('change',e=>{const k=+e.target.dataset.k;if(!k)return;
+  if(e.target.checked)done.add(k);else done.delete(k);saveDone();renderRows();drawGrid();
+  if(e.target.checked)toNext()});
+$('#undone').addEventListener('click',()=>{done.clear();saveDone();renderRows();drawGrid()});
 const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
 const ro=new ResizeObserver(()=>drawGrid());ro.observe(wrap);
