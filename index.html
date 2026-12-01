@@ -124,7 +124,9 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
       <label class="q" for="hook">Qual agulha você usa? (linha de amigurumi)</label>
       <select id="hook"><option value="2">2 mm</option><option value="2.5">2,5 mm</option><option value="3">3 mm</option><option value="3.5" selected>3,5 mm</option><option value="4">4 mm</option></select>
       <small>As medidas são aproximadas: cada mão crocheta de um jeito.</small>
-      <div class="chips" id="presets" aria-label="Tamanhos prontos"><button type="button" data-cm="8">Chaveiro 8 cm</button><button type="button" data-cm="25">Bolsa 25 cm</button><button type="button" data-cm="40">Almofada 40 cm</button><button type="button" data-cm="60">Tapete 60 cm</button><button type="button" data-cm="120">Manta 120 cm</button></div></div>
+      <div class="chips" id="presets" aria-label="Tamanhos prontos"><button type="button" data-cm="8">Chaveiro 8 cm</button><button type="button" data-cm="25">Bolsa 25 cm</button><button type="button" data-cm="40">Almofada 40 cm</button><button type="button" data-cm="60">Tapete 60 cm</button><button type="button" data-cm="120">Manta 120 cm</button></div>
+      <span class="q">Peça bem pequena (em pontos):</span>
+      <div class="chips" id="mini" aria-label="Tamanhos pequenos em pontos"><button type="button" data-w="9">9 pontos</button><button type="button" data-w="10">10 pontos</button><button type="button" data-w="13">13 pontos</button><button type="button" data-w="15">15 pontos</button></div></div>
 
 
     <div class="f"><label for="w">Pontos na largura <output id="wo"></output></label>
@@ -193,7 +195,7 @@ function loadSource(img){
   wctx.fillStyle='#fff';wctx.fillRect(0,0,work.width,work.height);wctx.drawImage(img,0,0,work.width,work.height);
   src={w:work.width,h:work.height,d:wctx.getImageData(0,0,work.width,work.height).data};
   $('#thumb').src=work.toDataURL('image/jpeg',0.8);
-  subjDet=findSubject(src,false);manual=null;drawKey='';tightKey='';$('#cropimg').src=$('#thumb').src;
+  subjDet=findSubject(src,false);manual=null;drawKey='';tightKey='';freshImg=true;$('#cropimg').src=$('#thumb').src;
   build();
 }
 
@@ -538,7 +540,7 @@ function sortPal(){
   order.forEach((o,i)=>map[o]=i);for(let i=0;i<grid.length;i++)grid[i]=map[grid[i]];pal=order.map(o=>pal[o]);
 }
 
-let subjDet=null,manual=null,lastCrop=null,done=new Set(),drawing=false,drawKey='',tight=null,tightKey='';
+let freshImg=false,subjDet=null,manual=null,lastCrop=null,done=new Set(),drawing=false,drawKey='',tight=null,tightKey='';
 // carreiras feitas: guardadas por foto + tamanho do gráfico
 const doneKey=()=>'gc-done|'+($('#fname').textContent||'')+'|'+cols+'x'+rows;
 function loadDone(){done=new Set();try{const v=JSON.parse(localStorage.getItem(doneKey())||'[]');v.forEach(k=>{if(k>=1&&k<=rows)done.add(k)})}catch(_){}}
@@ -571,7 +573,10 @@ function build(){
   if(drawKey!==ck){drawKey=ck;drawing=isDrawing(src,cr)>=0.88;
     if(drawing){$('#k').value=countColors(src,cr);outs();o.K=+$('#k').value}}
   o.crisp=drawing;
-  if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr);const hs=tight.bg?heartScore(src,tight.crop,tight.bg):{score:0};tight.heart=hs.score>=0.86&&hs.one?hs.fg:null}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual){o.crop=tight.crop;o.margin=+$('#mg').value;o.heart=tight.heart}}
+  if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr);const hs=tight.bg?heartScore(src,tight.crop,tight.bg):{score:0};tight.heart=hs.score>=0.86&&hs.one?hs.fg:null}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual){o.crop=tight.crop;o.margin=+$('#mg').value;o.heart=tight.heart}
+    // coração recém-escolhido já começa pequeno: 9 x 9 com 1 ponto de fundo
+    if(freshImg&&o.heart){setMg(1);$('#w').value=9;outs();o.cols=9;o.margin=1}}
+  freshImg=false;
   $('#mgbox').hidden=!(drawing&&!manual&&tight&&tight.bg);
   const res=processImg(src,o);
   cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;loadDone();
@@ -714,6 +719,7 @@ $('#hcm').addEventListener('input',e=>later(()=>fromHeight(parseFloat(e.target.v
 $('#hcm').addEventListener('change',e=>{clearTimeout(sizeT);fromHeight(parseFloat(e.target.value))});
 ['#wcm','#hcm'].forEach(s=>$(s).addEventListener('blur',()=>{clearTimeout(sizeT);showSize()}));
 $('#wcm').addEventListener('change',e=>{clearTimeout(sizeT);fromWidth(parseFloat(e.target.value))});
+$('#mini').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#w').value=b.dataset.w;outs();build()});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fromWidth(+b.dataset.cm)});
 $('#ins').addEventListener('change',e=>{const k=+e.target.dataset.k;if(!k)return;
   if(e.target.checked)done.add(k);else done.delete(k);saveDone();renderRows();drawGrid();
