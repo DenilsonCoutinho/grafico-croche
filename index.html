@@ -482,8 +482,10 @@ function processImg(src,o){
   const cr=o.crop||(o.frame&&det&&det.crop)||{x:0,y:0,w:src.w,h:src.h};
   const cols=o.cols,rows=Math.max(2,Math.round(cols*(cr.h/cr.w)/o.ratio)),n=cols*rows;
   if(o.crisp&&o.heart){// coração reconhecido: desenhado ponto a ponto, com as cores da imagem
-    const m=Math.min(o.margin||0,Math.floor((cols-5)/2)),ic=cols-2*m,g=heartGrid(ic,o.ratio),R=g.length+2*m,gr=new Uint8Array(cols*R);
-    for(let r=0;r<g.length;r++)for(let c=0;c<ic;c++)gr[(r+m)*cols+c+m]=g[r][c];
+    const m=Math.min(o.margin||0,Math.floor((cols-5)/2)),ic=cols-2*m,g=heartGrid(ic,o.ratio);
+    // grade quadrada: completa o fundo em cima e embaixo (o que sobrar vai para baixo)
+    const R=Math.max(g.length+2*m,cols),top=m+Math.floor((R-g.length-2*m)/2),gr=new Uint8Array(cols*R);
+    for(let r=0;r<g.length;r++)for(let c=0;c<ic;c++)gr[(r+top)*cols+c+m]=g[r][c];
     return{cols,rows:R,grid:gr,pal:[lab2rgb(o.bgLab[0],o.bgLab[1],o.bgLab[2]),lab2rgb(o.heart[0],o.heart[1],o.heart[2])],crop:{x:cr.x,y:cr.y,w:cr.w,h:cr.h*(g.length*o.ratio/ic)/(cr.h/cr.w)},bgFound:false}}
   if(o.crisp){
     const m=o.bgLab&&o.margin>0?Math.min(o.margin,Math.floor((cols-4)/2)):0;

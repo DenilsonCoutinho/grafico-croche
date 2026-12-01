@@ -18,7 +18,7 @@ Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configur
 
 ## Coração reconhecido
 
-Quando a imagem é um coração simples, de uma cor só sobre o fundo, o app reconhece a forma e usa um coração desenhado ponto a ponto, com as cores da imagem. Funciona a partir de 5 pontos de largura. Em 7 pontos: morrinhos de 2 com vão de 1, 2 carreiras cheias e depois a ponta. Em 13 pontos ele fica: morrinhos de 3 pontos com vão de 3, segunda carreira com vão de 1, 4 carreiras cheias, 2 carreiras com 1 ponto a menos de cada lado e depois a ponta, diminuindo 1 ponto de cada lado por carreira.
+Quando a imagem é um coração simples, de uma cor só sobre o fundo, o app reconhece a forma e usa um coração desenhado ponto a ponto, com as cores da imagem. Funciona a partir de 5 pontos de largura, e a grade fica quadrada (o fundo é completado em cima e embaixo): 10 pontos de largura dão 10 × 10 = 100 pontos. Em 7 pontos: morrinhos de 2 com vão de 1, 2 carreiras cheias e depois a ponta. Em 13 pontos ele fica: morrinhos de 3 pontos com vão de 3, segunda carreira com vão de 1, 4 carreiras cheias, 2 carreiras com 1 ponto a menos de cada lado e depois a ponta, diminuindo 1 ponto de cada lado por carreira.
 
 ## Como funciona
 
