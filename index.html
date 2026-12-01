@@ -38,7 +38,7 @@ h2{font:600 24px/1.15 Fredoka,Inter,sans-serif;margin:0}
 .sel.auto{border-style:dashed;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
 select{width:100%;font:16px Inter,sans-serif;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .lnk{min-height:32px;padding:0 6px;border:0;background:none;text-decoration:underline;font-size:13px}
-.stepper{display:flex;gap:8px;align-items:center}.stepper button{min-width:44px;padding:0;font-size:20px;flex:none}
+.stepper{display:flex;gap:8px;align-items:center}.mgv{flex:1;text-align:center;font:600 18px Fredoka,Inter,sans-serif;color:var(--berryd)}.stepper button{min-width:44px;padding:0;font-size:20px;flex:none}
 .step{display:block;font:600 17px/1.2 Fredoka,Inter,sans-serif;color:var(--berryd);margin-bottom:6px}
 .f label.step{display:block}
 .f .q{display:block;font-weight:500;font-size:15px;margin:10px 0 4px}
@@ -113,7 +113,10 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
     <div class="f"><label class="step" for="fr">2. Qual parte da foto?</label>
       <select id="fr"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
       <div class="crop" id="crop"><img id="cropimg" alt="Foto: arraste para escolher a parte"><div class="sel" id="sel" hidden></div></div>
-      <small>Ou <b>arraste na foto</b> para escolher você mesma a parte, por exemplo só o rosto. <button type="button" class="lnk" id="clr" hidden>Voltar para a foto toda</button></small></div>
+      <small>Ou <b>arraste na foto</b> para escolher você mesma a parte, por exemplo só o rosto. <button type="button" class="lnk" id="clr" hidden>Voltar para a foto toda</button></small>
+      <div id="mgbox"><label class="q" for="mg">Fundo em volta do desenho</label>
+      <div class="stepper"><button type="button" id="mgm" aria-label="Menos fundo">−</button><output id="mgo" class="mgv"></output><button type="button" id="mgp" aria-label="Mais fundo">+</button></div>
+      <input type="hidden" id="mg" value="1"><small>Quantos pontos de fundo ficam em cada lado do desenho.</small></div></div>
 
     <div class="f"><span class="step">3. Tamanho da peça pronta</span>
       <div class="size"><label class="num" for="wcm"><span class="q">Largura (cm)</span><input type="number" id="wcm" min="2" max="400" step="0.5" inputmode="decimal"></label><span class="x">×</span><label class="num" for="hcm"><span class="q">Altura (cm)</span><input type="number" id="hcm" min="2" max="400" step="0.5" inputmode="decimal"></label></div>
@@ -439,7 +442,14 @@ function processImg(src,o){
   const det=o.det!==undefined?o.det:findSubject(src,o.frame==='face');
   const cr=o.crop||(o.frame&&det&&det.crop)||{x:0,y:0,w:src.w,h:src.h};
   const cols=o.cols,rows=Math.max(2,Math.round(cols*(cr.h/cr.w)/o.ratio)),n=cols*rows;
-  if(o.crisp){const q=processCrisp(src,cr,cols,rows,o.K,o.clean,o.sym,o.bgLab);return{cols,rows,grid:q.grid,pal:q.pal,crop:cr,bgFound:false}}
+  if(o.crisp){
+    const m=o.bgLab&&o.margin>0?Math.min(o.margin,Math.floor((cols-4)/2)):0;
+    if(m>0){// desenho no meio, com m pontos de fundo em cada lado
+      const ic=cols-2*m,ir=Math.max(2,Math.round(ic*(cr.h/cr.w)/o.ratio)),R=ir+2*m,q=processCrisp(src,cr,ic,ir,o.K,o.clean,o.sym,o.bgLab);
+      const bc=lab2rgb(o.bgLab[0],o.bgLab[1],o.bgLab[2]);let bi=0,bd=Infinity;q.pal.forEach((p,k)=>{const v=(p[0]-bc[0])**2+(p[1]-bc[1])**2+(p[2]-bc[2])**2;if(v<bd){bd=v;bi=k}});
+      const g=new Uint8Array(cols*R).fill(bi);for(let r=0;r<ir;r++)for(let c=0;c<ic;c++)g[(r+m)*cols+c+m]=q.grid[r*ic+c];
+      return{cols,rows:R,grid:g,pal:q.pal,crop:cr,bgFound:false}}
+    const q=processCrisp(src,cr,cols,rows,o.K,o.clean,o.sym,o.bgLab);return{cols,rows,grid:q.grid,pal:q.pal,crop:cr,bgFound:false}}
   const labs=sample(src,cr,cols,rows);
   let grid,pal,mask=null;
   if(o.bg&&o.K>=2){
@@ -516,7 +526,8 @@ function build(){
   if(drawKey!==ck){drawKey=ck;drawing=isDrawing(src,cr)>=0.88;
     if(drawing){$('#k').value=countColors(src,cr);outs();o.K=+$('#k').value}}
   o.crisp=drawing;
-  if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr)}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual)o.crop=tight.crop}
+  if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr)}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual){o.crop=tight.crop;o.margin=+$('#mg').value}}
+  $('#mgbox').hidden=!(drawing&&!manual&&tight&&tight.bg);
   const res=processImg(src,o);
   cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;loadDone();
   sortPal();undo=[];brush=0;renderAll();showSize();toNext();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
@@ -667,6 +678,10 @@ try{const hk=localStorage.getItem('gc-hook');if(hk&&HOOKS[hk])$('#hook').value=h
 $('#hook').addEventListener('change',()=>{try{localStorage.setItem('gc-hook',$('#hook').value)}catch(_){}const w=parseFloat($('#wcm').value);if(w>0)fromWidth(w);else build()});
 $('#wm').addEventListener('click',()=>{$('#w').value=+$('#w').value-1;outs();build()});
 $('#wp').addEventListener('click',()=>{$('#w').value=+$('#w').value+1;outs();build()});
+function setMg(v){$('#mg').value=Math.max(0,Math.min(3,v));$('#mgo').textContent=$('#mg').value==='0'?'sem fundo':$('#mg').value+(+$('#mg').value===1?' ponto':' pontos');try{localStorage.setItem('gc-mg',$('#mg').value)}catch(_){}}
+$('#mgm').addEventListener('click',()=>{setMg(+$('#mg').value-1);build()});
+$('#mgp').addEventListener('click',()=>{setMg(+$('#mg').value+1);build()});
+try{const v=localStorage.getItem('gc-mg');setMg(v!==null?+v:1)}catch(_){setMg(1)}
 const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
 const ro=new ResizeObserver(()=>drawGrid());ro.observe(wrap);
