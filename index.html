@@ -393,6 +393,42 @@ function tightDrawing(src,cr){
   return{crop:t,sym:tot>0&&diff/tot<0.06,bg};
 }
 
+// formas simples: se o desenho for um coração de uma cor só, usa o coração desenhado ponto a ponto
+function heartGrid(w,chh){
+  const R=w*0.27,cx1=w*0.27,cx2=w*0.73,H=w*0.8,rows=Math.round(H/chh)+1;
+  const inside=(x,y)=>{if((x-cx1)**2+(y-R)**2<=R*R||(x-cx2)**2+(y-R)**2<=R*R)return true;if(y<R||y>H)return false;const t=(y-R)/(H-R);return Math.abs(x-w/2)<=(w/2)*(1-t)+0.15};
+  let g=[];for(let r=0;r<rows;r++){const row=[];for(let c=0;c<w;c++)row.push(inside(c+0.5,(r+0.5)*chh)?1:0);g.push(row)}
+  for(const c of(w%2?[w>>1]:[w/2-1,w/2]))g[0][c]=0;
+  for(const row of g)for(let c=0;c<w>>1;c++)row[w-1-c]=row[c];
+  g=g.filter(row=>row.some(v=>v));
+  // o vão do meio fica nas duas primeiras carreiras
+  for(let r=2;r<g.length;r++)for(let c=1;c<w-1;c++)if(!g[r][c]&&g[r][c-1]&&g[r][c+1])g[r][c]=1;
+  // parte de baixo clássica: depois da carreira mais larga, 1 ponto a menos de cada lado por carreira
+  let last=0,best=0;g.forEach((row,r)=>{const n=row.reduce((a,b)=>a+b,0);if(n>=best){best=n;last=r}});
+  const out=g.slice(0,last+1);
+  // 2 carreiras com 1 ponto a menos de cada lado, depois desce em ponta
+  if(best-2>=1){const row=new Array(w).fill(0),s0=(w-(best-2))/2;for(let c=s0;c<s0+best-2;c++)row[c]=1;out.push(row)}
+  for(let wd=best-2;wd>=1;wd-=2){const row=new Array(w).fill(0),s=(w-wd)/2;for(let c=s;c<s+wd;c++)row[c]=1;out.push(row)}
+  return out;
+}
+
+// compara o desenho com um coração (0 a 1): quanto da área bate com a forma de coração
+function heartScore(src,cr,bgLab){
+  const N=60,d=src.d,W=src.w,Hc=cr.h/cr.w;let inter=0,uni=0;
+  const R=0.27,tipY=Hc,fgCols=[];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const u=(i+0.5)/N,v=(j+0.5)/N*Hc,px=Math.min(W-1,Math.floor(cr.x+u*cr.w)),py=Math.min(src.h-1,Math.floor(cr.y+(j+0.5)/N*cr.h)),k=(py*W+px)*4;
+    const l=rgb2lab(d[k],d[k+1],d[k+2]),fg=(l[0]-bgLab[0])**2+(l[1]-bgLab[1])**2+(l[2]-bgLab[2])**2>400;
+    let t=(u-0.27)**2+(v-R)**2<=R*R||(u-0.73)**2+(v-R)**2<=R*R;
+    if(!t&&v>=R&&v<=tipY){const s=(v-R)/(tipY-R);t=Math.abs(u-0.5)<=0.5*(1-s)}
+    if(fg&&t)inter++;if(fg||t)uni++;if(fg)fgCols.push(l)}
+  if(!uni||!fgCols.length)return{score:0};
+  // o desenho precisa ser praticamente de uma cor só
+  const m=fgCols.reduce((a,l)=>[a[0]+l[0],a[1]+l[1],a[2]+l[2]],[0,0,0]).map(v=>v/fgCols.length);
+  const same=fgCols.filter(l=>(l[0]-m[0])**2+(l[1]-m[1])**2+(l[2]-m[2])**2<400).length/fgCols.length;
+  return{score:inter/uni,one:same>0.9,fg:m};
+}
+
 // modo nítido: cada ponto recebe a cor que MAIS aparece nele (não a média),
 // com prioridade para cores escuras e finas (contorno, olhos), para desenhos e peças pequenas
 function processCrisp(src,cr,cols,rows,K,cleanS,sym,bgLab){
@@ -442,6 +478,10 @@ function processImg(src,o){
   const det=o.det!==undefined?o.det:findSubject(src,o.frame==='face');
   const cr=o.crop||(o.frame&&det&&det.crop)||{x:0,y:0,w:src.w,h:src.h};
   const cols=o.cols,rows=Math.max(2,Math.round(cols*(cr.h/cr.w)/o.ratio)),n=cols*rows;
+  if(o.crisp&&o.heart){// coração reconhecido: desenhado ponto a ponto, com as cores da imagem
+    const m=Math.min(o.margin||0,Math.floor((cols-5)/2)),ic=cols-2*m,g=heartGrid(ic,o.ratio),R=g.length+2*m,gr=new Uint8Array(cols*R);
+    for(let r=0;r<g.length;r++)for(let c=0;c<ic;c++)gr[(r+m)*cols+c+m]=g[r][c];
+    return{cols,rows:R,grid:gr,pal:[lab2rgb(o.bgLab[0],o.bgLab[1],o.bgLab[2]),lab2rgb(o.heart[0],o.heart[1],o.heart[2])],crop:{x:cr.x,y:cr.y,w:cr.w,h:cr.h*(g.length*o.ratio/ic)/(cr.h/cr.w)},bgFound:false}}
   if(o.crisp){
     const m=o.bgLab&&o.margin>0?Math.min(o.margin,Math.floor((cols-4)/2)):0;
     if(m>0){// desenho no meio, com m pontos de fundo em cada lado
@@ -526,13 +566,14 @@ function build(){
   if(drawKey!==ck){drawKey=ck;drawing=isDrawing(src,cr)>=0.88;
     if(drawing){$('#k').value=countColors(src,cr);outs();o.K=+$('#k').value}}
   o.crisp=drawing;
-  if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr)}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual){o.crop=tight.crop;o.margin=+$('#mg').value}}
+  if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr);const hs=tight.bg?heartScore(src,tight.crop,tight.bg):{score:0};tight.heart=hs.score>=0.86&&hs.one?hs.fg:null}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual){o.crop=tight.crop;o.margin=+$('#mg').value;o.heart=tight.heart}}
   $('#mgbox').hidden=!(drawing&&!manual&&tight&&tight.bg);
   const res=processImg(src,o);
   cols=res.cols;rows=res.rows;grid=res.grid;pal=res.pal;lastCrop=res.crop;loadDone();
   sortPal();undo=[];brush=0;renderAll();showSize();toNext();drawSel(manual||(o.frame&&subjDet&&subjDet.crop)||null,!manual);
   const notes=[];
-  if(drawing)notes.push('é um desenho: '+(manual?'usei a área que você marcou':'cortei bem justo nele')+(o.sym?' e deixei os dois lados iguais':'')+', e cada ponto pega a cor que mais aparece nele');
+  if(o.heart)notes.push('reconheci um coração: usei o coração desenhado ponto a ponto, com as cores da sua imagem');
+  else if(drawing)notes.push('é um desenho: '+(manual?'usei a área que você marcou':'cortei bem justo nele')+(o.sym?' e deixei os dois lados iguais':'')+', e cada ponto pega a cor que mais aparece nele');
   if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não consegui separar o principal do fundo, então usei a foto toda. Arraste na foto para escolher a parte');
   $('#note').textContent=notes.length?notes.map(t=>t[0].toUpperCase()+t.slice(1)).join('. ')+'.':'';
 }
