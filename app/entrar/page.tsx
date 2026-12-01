@@ -1,0 +1,46 @@
+"use client";
+import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
+
+export default function Entrar() {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  async function entrar(e: React.FormEvent) {
+    e.preventDefault();
+    setErro("");
+    setEnviando(true);
+    const { error } = await authClient.signIn.email({ email: email.trim(), password: senha });
+    setEnviando(false);
+    if (error) {
+      setErro(
+        error.status === 403 || error.status === 401
+          ? "E-mail ou senha errados, ou a compra ainda não foi liberada. Use o mesmo e-mail da compra."
+          : "Não deu para entrar agora. Tente de novo.",
+      );
+      return;
+    }
+    window.location.href = "/painel";
+  }
+
+  return (
+    <main className="cartao">
+      <h1>Entrar</h1>
+      <p>Use o e-mail da sua compra.</p>
+      <form onSubmit={entrar}>
+        <label htmlFor="email">E-mail</label>
+        <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label htmlFor="senha">Senha</label>
+        <input id="senha" type="password" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <button className="botao" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
+      </form>
+      {erro && <p className="msg erro" role="alert">{erro}</p>}
+      <div className="links">
+        <a href="/esqueci-senha">Esqueci a senha</a>
+        <a href="/">Ainda não comprei</a>
+      </div>
+    </main>
+  );
+}

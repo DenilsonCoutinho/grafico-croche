@@ -1,0 +1,26 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1220);--ink:light-dark(#2a1830,#f3e9f0);--muted:light-dark(#6d5a70,#b9a7b8);--berry:#c93a64;--berryd:light-dark(#a82a50,#ff7fa3);--soft:light-dark(#fbe6ed,#33192a);--line:light-dark(#ecdfe6,#3b2b3d);--card:light-dark(#ffffff,#221828);--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--berryd)}
+.topo{background:var(--berry);color:#fff;padding:clamp(28px,5vw,64px) max(5vw,16px);background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:18px 18px}
+.topo h1{font-size:clamp(32px,6vw,52px)}
+.topo p{max-width:56ch;font-size:18px;margin:12px 0 0}
+.wrap{max-width:1040px;margin:0 auto}
+.secao{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.cartao{max-width:420px;margin:clamp(24px,6vw,72px) auto;background:var(--soft);border-radius:20px;padding:28px}
+.cartao h1{font-size:30px;margin-bottom:6px}
+.cartao p{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--berry);color:#fff;font:600 17px Inter,sans-serif;text-decoration:none;cursor:pointer;width:100%;margin-top:20px}
+.botao.claro{background:var(--card);color:var(--berryd);border:1.5px solid var(--berry)}
+.botao:disabled{opacity:.6}
+.msg{margin-top:14px;font-size:15px}.msg.erro{color:#d33}.msg.ok{color:#2a8a4a}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:15px}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.passo{background:var(--soft);border-radius:16px;padding:18px}
+.passo b{display:block;font:600 20px Fredoka,sans-serif;color:var(--berryd)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.acoes .botao{width:auto;margin:0}

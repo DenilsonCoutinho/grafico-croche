@@ -70,6 +70,18 @@ button:hover{background:var(--soft)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button.pri{background:var(--berry);color:#fff}
 #msg{color:var(--muted);font-size:14px}
+.conta{display:flex;gap:16px;align-items:center;justify-content:flex-end;padding:8px max(5vw,16px);background:var(--berryd);color:#fff;font-size:15px}
+.conta a{color:#fff}.conta span{margin-right:auto}
+.lnk2{min-height:32px;padding:0 10px;border:1.5px solid #fff;background:none;color:#fff;font-size:14px}
+.svbox{background:var(--soft);border-radius:14px;padding:12px}.svbox label{font-weight:600}
+.svrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.svrow input{flex:1 1 200px;min-height:44px;font:16px Inter,sans-serif;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.mwrap{max-width:1240px;margin:0 auto}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.gcard img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:10px;image-rendering:pixelated}
+.gcard b{font-size:15px;overflow-wrap:anywhere}.gcard small{color:var(--muted);font-size:13px}
+.gcard .gb{display:flex;gap:6px}.gcard .gb button{flex:1;min-height:40px;padding:0 8px;font-size:14px}
+.gcard.atual{border-color:var(--berry);box-shadow:0 0 0 1px var(--berry)}
 .low{background:var(--soft)}
 .cols{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
 .hint{color:var(--muted);font-size:15px;margin:6px 0 14px;max-width:62ch}
@@ -95,6 +107,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 </style>
 </head>
 <body>
+<nav class="conta"><span id="ola"></span><a href="#meus">Meus gráficos</a><button type="button" id="sair" class="lnk2">Sair</button></nav>
 <header class="band top"><div class="in">
   <h1>Foto em gráfico de crochê</h1>
   <p>Suba uma imagem e escolha quantos pontos de largura e quantas cores. Cada quadradinho vira um ponto, com a receita carreira por carreira.</p>
@@ -147,12 +160,21 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
     <div class="acts">
       <button id="un">Desfazer</button>
       <button id="rs">Recalcular da foto</button>
-      <button id="ci" class="pri">Copiar imagem do gráfico</button>
+      <button id="ci">Copiar imagem do gráfico</button>
+      <button id="sv" class="pri">Salvar gráfico</button>
+      <button id="pdf" class="pri">Baixar PDF</button>
       <span id="msg" role="status"></span>
     </div>
+    <form id="svbox" class="svbox" hidden><label for="svname">Nome do gráfico</label><div class="svrow"><input id="svname" maxlength="80" placeholder="Ex.: Coração da Ana"><button class="pri" type="submit">Salvar</button><button type="button" id="svcancel">Cancelar</button></div></form>
   </section>
  </div>
 </main>
+
+<section class="band meus" id="meus"><div class="mwrap">
+  <h2>Meus gráficos</h2>
+  <p class="hint">Os gráficos que você salvar ficam aqui, no celular e no computador. O progresso das carreiras vai junto.</p>
+  <div id="lista" class="lista"><p class="hint">Carregando...</p></div>
+</div></section>
 
 <section class="band low"><div class="cols">
   <div>
@@ -168,6 +190,8 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
   </div>
 </div></section>
 
+<script>/*__USUARIA__*/</script>
+<script src="/vendor/jspdf.umd.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -195,7 +219,7 @@ function loadSource(img){
   wctx.fillStyle='#fff';wctx.fillRect(0,0,work.width,work.height);wctx.drawImage(img,0,0,work.width,work.height);
   src={w:work.width,h:work.height,d:wctx.getImageData(0,0,work.width,work.height).data};
   $('#thumb').src=work.toDataURL('image/jpeg',0.8);
-  subjDet=findSubject(src,false);manual=null;drawKey='';tightKey='';freshImg=true;$('#cropimg').src=$('#thumb').src;
+  currentId=null;markCurrent();subjDet=findSubject(src,false);manual=null;drawKey='';tightKey='';freshImg=true;$('#cropimg').src=$('#thumb').src;
   build();
 }
 
@@ -544,7 +568,7 @@ let freshImg=false,subjDet=null,manual=null,lastCrop=null,done=new Set(),drawing
 // carreiras feitas: guardadas por foto + tamanho do gráfico
 const doneKey=()=>'gc-done|'+($('#fname').textContent||'')+'|'+cols+'x'+rows;
 function loadDone(){done=new Set();try{const v=JSON.parse(localStorage.getItem(doneKey())||'[]');v.forEach(k=>{if(k>=1&&k<=rows)done.add(k)})}catch(_){}}
-function saveDone(){try{localStorage.setItem(doneKey(),JSON.stringify([...done]))}catch(_){}}
+function saveDone(){try{localStorage.setItem(doneKey(),JSON.stringify([...done]))}catch(_){}if(currentId)saveLater()}
 function toNext(){const ol=$('#ins'),el=document.getElementById('row-'+nextRow());if(el)ol.scrollTop=Math.max(0,el.offsetTop-ol.clientHeight/3)}
 function nextRow(){for(let k=1;k<=rows;k++)if(!done.has(k))return k;return 0}
 // medida da linha (pontos e carreiras em 10 cm) -> proporção do ponto e medidas em cm
@@ -737,6 +761,83 @@ function changeMg(dv){const old=+$('#mg').value;setMg(old+dv);const d=+$('#mg').
 $('#mgm').addEventListener('click',()=>changeMg(-1));
 $('#mgp').addEventListener('click',()=>changeMg(1));
 try{const v=localStorage.getItem('gc-mg');setMg(v!==null?+v:1)}catch(_){setMg(1)}
+
+// ===== Conta: salvar, abrir e apagar gráficos =====
+let currentId=null,currentNome='',saveT=0;
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function dadosAtuais(){return{v:1,cols,rows,pal,grid:b64(grid),done:[...done],agulha:$('#hook').value,foto:$('#fname').textContent}}
+function miniatura(){const s=Math.max(1,Math.floor(120/Math.max(cols,rows))),c=document.createElement('canvas');c.width=cols*s;c.height=rows*s;const g=c.getContext('2d');
+  for(let i=0;i<grid.length;i++){g.fillStyle='rgb('+pal[grid[i]]+')';g.fillRect((i%cols)*s,Math.floor(i/cols)*s,s,s)}return c.toDataURL('image/png')}
+async function api(url,opt={}){const r=await fetch(url,Object.assign({headers:{'content-type':'application/json'},credentials:'same-origin'},opt));
+  if(r.status===401){location.href='/entrar';throw new Error('login')}if(!r.ok)throw new Error((await r.json().catch(()=>({}))).erro||'erro');return r.json()}
+function saveLater(){clearTimeout(saveT);saveT=setTimeout(()=>{if(currentId)api('/api/graficos/'+currentId,{method:'PUT',body:JSON.stringify({dados:dadosAtuais()})}).catch(()=>{})},800)}
+async function salvar(nome){if(!grid)return;
+  try{const body={nome,dados:dadosAtuais(),miniatura:miniatura()};
+    if(currentId){await api('/api/graficos/'+currentId,{method:'PUT',body:JSON.stringify(body)})}
+    else{const r=await api('/api/graficos',{method:'POST',body:JSON.stringify(body)});currentId=r.id}
+    currentNome=nome;msg('Gráfico salvo em "Meus gráficos".');lista()}catch(e){if(e.message!=='login')msg('Não deu para salvar agora. Tente de novo.')}}
+function markCurrent(){document.querySelectorAll('.gcard').forEach(c=>c.classList.toggle('atual',c.dataset.id===currentId));$('#sv').textContent=currentId?'Salvar alterações':'Salvar gráfico'}
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function lista(){try{const it=await api('/api/graficos');
+  $('#lista').innerHTML=it.length?it.map(g=>'<div class="gcard" data-id="'+escH(g.id)+'">'+(g.miniatura&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(g.miniatura)?'<img alt="" src="'+g.miniatura+'">':'')+
+    '<b>'+escH(g.nome)+'</b><small>'+escH(new Date(g.atualizado_em).toLocaleDateString('pt-BR'))+'</small><div class="gb"><button type="button" data-ab="'+escH(g.id)+'">Abrir</button><button type="button" data-del="'+escH(g.id)+'">Apagar</button></div></div>').join('')
+    :'<p class="hint">Você ainda não salvou nenhum gráfico. Monte um gráfico e toque em "Salvar gráfico".</p>';markCurrent()}catch(e){if(e.message!=='login')$('#lista').innerHTML='<p class="hint">Não deu para carregar seus gráficos agora.</p>'}}
+async function abrir(id){try{const g=await api('/api/graficos/'+id),d=g.dados;
+    src=null;currentId=g.id;currentNome=g.nome;cols=d.cols;rows=d.rows;pal=d.pal;grid=unb64(d.grid);
+    if(d.agulha&&HOOKS[d.agulha])$('#hook').value=d.agulha;$('#w').value=cols;outs();
+    $('#fname').textContent=g.nome;lastCrop={w:cols,h:rows*gauge().ratio};
+    done=new Set((d.done||[]).filter(k=>k>=1&&k<=rows));undo=[];brush=0;renderAll();showSize();toNext();markCurrent();
+    $('#note').textContent='Gráfico salvo aberto. Você pode pintar e marcar carreiras. Para mudar o tamanho, suba a foto de novo.';
+    $('#tool').scrollIntoView({behavior:'smooth'})}catch(e){if(e.message!=='login')msg('Não deu para abrir esse gráfico.')}}
+$('#lista').addEventListener('click',async e=>{const ab=e.target.closest('[data-ab]'),del=e.target.closest('[data-del]');
+  if(ab)abrir(ab.dataset.ab);
+  if(del){if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='Toque de novo';setTimeout(()=>{del.dataset.ok='';del.textContent='Apagar'},3000);return}
+    try{await api('/api/graficos/'+del.dataset.del,{method:'DELETE'});if(currentId===del.dataset.del){currentId=null;markCurrent()}lista()}catch(_){}}});
+$('#sv').addEventListener('click',()=>{if(!grid)return;if(currentId){salvar(currentNome);return}
+  $('#svbox').hidden=false;$('#svname').value=($('#fname').textContent||'').replace(/\.[a-z0-9]+$/i,'').slice(0,80);$('#svname').focus()});
+$('#svcancel').addEventListener('click',()=>{$('#svbox').hidden=true});
+$('#svbox').addEventListener('submit',e=>{e.preventDefault();const n=$('#svname').value.trim()||'Meu gráfico';$('#svbox').hidden=true;salvar(n)});
+$('#sair').addEventListener('click',async()=>{try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'content-type':'application/json'},body:'{}',credentials:'same-origin'})}catch(_){}location.href='/entrar'});
+if(window.__USUARIA__)$('#ola').textContent='Olá, '+window.__USUARIA__.split(' ')[0]+'!';
+// salvar também as edições com o pincel
+cv.addEventListener('pointerup',()=>{if(currentId)saveLater()});
+
+// ===== PDF: gráfico numerado, legenda e receita =====
+function pdfGrafico(){
+  const J=window.jspdf&&window.jspdf.jsPDF;if(!J){msg('Não deu para montar o PDF agora.');return}
+  const doc=new J({unit:'mm',format:'a4'}),PW=210,PH=297,M=12,g=gauge(),z=sizeCm(),nome=(currentNome||$('#fname').textContent||'Gráfico').replace(/\.[a-z0-9]+$/i,'');
+  const cm=v=>(Math.round(v*10)/10).toLocaleString('pt-BR'),cnt=counts();
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(nome.slice(0,60),M,M+6);
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);
+  doc.text(cols+' × '+rows+' pontos  ·  aprox. '+cm(z.w)+' × '+cm(z.h)+' cm  ·  linha de amigurumi, agulha '+$('#hook').value.replace('.',',')+' mm  ·  '+cnt.filter(x=>x>0).length+' cores',M,M+13);
+  // grade: cabe na largura e em até 190 mm de altura
+  const top=M+20,maxW=PW-2*M-8,maxH=190,cw=Math.min(maxW/cols,maxH/(rows*g.ratio),9),ch=cw*g.ratio,ox=M+(maxW-cols*cw)/2;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p=pal[grid[r*cols+c]];doc.setFillColor(p[0],p[1],p[2]);doc.rect(ox+c*cw,top+r*ch,cw,ch,'F')}
+  doc.setDrawColor(150,150,150);doc.setLineWidth(cw>3?0.12:0.06);
+  for(let c=0;c<=cols;c++)doc.line(ox+c*cw,top,ox+c*cw,top+rows*ch);for(let r=0;r<=rows;r++)doc.line(ox,top+r*ch,ox+cols*cw,top+r*ch);
+  doc.setDrawColor(40,40,40);doc.setLineWidth(0.35);
+  for(let k=0;k<=cols;k+=10)doc.line(ox+(cols-k)*cw,top,ox+(cols-k)*cw,top+rows*ch);for(let k=0;k<=rows;k+=10)doc.line(ox,top+(rows-k)*ch,ox+cols*cw,top+(rows-k)*ch);
+  if(cw>=3.2){doc.setFontSize(Math.min(9,cw*2));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const v=grid[r*cols+c],p=pal[v],dk=(0.299*p[0]+0.587*p[1]+0.114*p[2])>150;
+    doc.setTextColor(dk?42:255,dk?24:255,dk?48:255);doc.text(LET[v],ox+c*cw+cw/2,top+r*ch+ch/2+0.35*Math.min(9,cw*2)*0.35,{align:'center'})}}
+  doc.setTextColor(90,90,90);doc.setFontSize(6.5);const stp=ch>=3?1:ch>=1.6?5:10;
+  for(let k=1;k<=rows;k++)if(k===1||k%stp===0)doc.text(String(k),ox+cols*cw+1.2,top+(rows-k)*ch+ch/2+0.8);
+  for(let k=1;k<=cols;k++)if(k===1||k%(cw>=3?5:10)===0)doc.text(String(k),ox+(cols-k)*cw+cw/2,top-1.2,{align:'center'});
+  // legenda
+  let y=top+rows*ch+9;doc.setTextColor(30,30,30);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Cores',M,y);doc.setFont('helvetica','normal');y+=6;
+  let x=M;pal.forEach((p,i)=>{if(!cnt[i])return;if(x>PW-M-45){x=M;y+=8}doc.setFillColor(p[0],p[1],p[2]);doc.setDrawColor(120,120,120);doc.rect(x,y-4,6,6,'FD');
+    doc.setFontSize(10);doc.text(LET[i]+': '+cnt[i]+' pontos',x+8,y+0.5);x+=45});
+  // receita
+  doc.addPage();y=M+6;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Carreira por carreira',M,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(90,90,90);
+  doc.text('A carreira 1 é a de baixo do gráfico. Ímpares: comece pela direita. Pares: comece pela esquerda.',M,y);y+=7;doc.setTextColor(30,30,30);
+  for(const o of instr()){const lin=doc.splitTextToSize('Carr. '+o.k+(o.dir==='←'?' (da direita)':' (da esquerda)')+':  '+o.runs.map(([v,m])=>m+' '+LET[v]).join(', '),PW-2*M);
+    if(y+lin.length*4.6>PH-M){doc.addPage();y=M+4}doc.text(lin,M,y);y+=lin.length*4.6+1.4}
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140,140,140);doc.text(nome.slice(0,50)+'  ·  página '+i+' de '+pages,M,PH-6)}
+  doc.save((nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim()||'grafico')+'.pdf');
+}
+$('#pdf').addEventListener('click',()=>{if(grid)pdfGrafico()});
+lista();
 const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
 const ro=new ResizeObserver(()=>drawGrid());ro.observe(wrap);
