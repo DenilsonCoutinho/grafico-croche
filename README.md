@@ -16,10 +16,6 @@ Abra o `index.html` no navegador (ou publique na Vercel/GitHub Pages) e:
 
 Funciona com qualquer foto: pessoas, animais, objetos, logos, desenhos. Configuração recomendada para começar: 5 cores e limpeza média.
 
-## Formas prontas
-
-Para peças pequenas e perfeitas, o app tem formas desenhadas ponto a ponto (por enquanto, o **coração**). A forma é montada direto na grade no tamanho escolhido: sempre com os dois morrinhos, o vão no meio da primeira carreira e a parte de baixo diminuindo 1 ponto de cada lado por carreira. As cores do desenho e do fundo podem ser trocadas na legenda.
-
 ## Como funciona
 
 - **Grade:** a foto é dividida em blocos; cada bloco vira um ponto.
