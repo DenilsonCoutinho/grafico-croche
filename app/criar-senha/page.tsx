@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { CampoSenha } from "../campo-senha";
 
 export default function CriarSenha() {
   const [token, setToken] = useState("");
@@ -45,9 +46,9 @@ export default function CriarSenha() {
       <p>{novo ? "Falta só isso para você começar!" : "Escolha uma senha nova para entrar."}</p>
       <form onSubmit={salvar}>
         <label htmlFor="s1">Senha</label>
-        <input id="s1" type="password" autoComplete="new-password" required value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <CampoSenha id="s1" autoComplete="new-password" value={senha} onChange={setSenha} />
         <label htmlFor="s2">Repita a senha</label>
-        <input id="s2" type="password" autoComplete="new-password" required value={senha2} onChange={(e) => setSenha2(e.target.value)} />
+        <CampoSenha id="s2" autoComplete="new-password" value={senha2} onChange={setSenha2} />
         <button className="botao" disabled={enviando || !token}>{enviando ? "Salvando..." : "Salvar senha"}</button>
       </form>
       {erro && <p className="msg erro" role="alert">{erro}</p>}

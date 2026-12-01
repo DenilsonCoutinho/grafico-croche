@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { CampoSenha } from "../campo-senha";
 
 export default function Entrar() {
   const [email, setEmail] = useState("");
@@ -33,7 +34,7 @@ export default function Entrar() {
         <label htmlFor="email">E-mail</label>
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="senha">Senha</label>
-        <input id="senha" type="password" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <CampoSenha id="senha" autoComplete="current-password" value={senha} onChange={setSenha} />
         <button className="botao" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
       </form>
       {erro && <p className="msg erro" role="alert">{erro}</p>}
