@@ -1,11 +1,15 @@
+import { createHash } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { pool } from "./db";
 import { enviarCriarSenha } from "./mail";
 
 export const auth = betterAuth({
   database: pool,
-  baseURL: process.env.BETTER_AUTH_URL,
-  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL: process.env.BETTER_AUTH_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined),
+  // se BETTER_AUTH_SECRET não estiver definido, usa um segredo derivado do endereço do banco (que já é secreto)
+  secret:
+    process.env.BETTER_AUTH_SECRET ||
+    createHash("sha256").update(`better-auth:${process.env.DATABASE_URL || ""}`).digest("hex"),
   emailAndPassword: {
     enabled: true,
     // ninguém cria conta sozinho: a conta nasce quando a compra é aprovada na Kiwify

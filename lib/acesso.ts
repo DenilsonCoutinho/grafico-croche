@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { auth } from "./auth";
 import { pool } from "./db";
 
-const APP_URL = (process.env.BETTER_AUTH_URL || "").replace(/\/$/, "");
+const APP_URL = (process.env.BETTER_AUTH_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")).replace(/\/$/, "");
 
 /** Compra aprovada: libera o e-mail, cria a conta (se não existir) e manda o e-mail para criar a senha. */
 export async function liberarAcesso(emailBruto: string, nome: string, pedido: string) {

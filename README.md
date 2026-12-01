@@ -24,7 +24,7 @@ App web que transforma qualquer foto ou desenho num gráfico de crochê pronto p
 1. **Neon:** crie um banco e copie a *connection string*.
 2. **Resend:** crie a chave da API e verifique o seu domínio (para enviar de um endereço como `contato@seudominio.com.br`).
 3. **Variáveis:** copie `.env.example` para `.env` e preencha. Na Vercel, coloque as mesmas variáveis em *Settings → Environment Variables*.
-4. **Criar as tabelas:** `npm install` e depois `npm run db:migrate` (com o `DATABASE_URL` do Neon no `.env`).
+4. **Tabelas:** são criadas sozinhas antes de cada build (`npm run build` roda `scripts/migrate.ts`). Também dá para rodar `npm run db:migrate`.
 5. **Vercel:** em *Settings → General*, deixe o *Framework Preset* como **Next.js**.
 6. **Kiwify:** no produto, em *Webhooks*, cadastre `https://SEU-DOMINIO/api/kiwify` com os eventos de compra aprovada, reembolso e chargeback, e copie o token para `KIWIFY_TOKEN`.
 
