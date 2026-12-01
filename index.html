@@ -38,6 +38,8 @@ h2{font:600 24px/1.15 Fredoka,Inter,sans-serif;margin:0}
 .sel.auto{border-style:dashed;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
 select{width:100%;font:16px Inter,sans-serif;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .lnk{min-height:32px;padding:0 6px;border:0;background:none;text-decoration:underline;font-size:13px}
+.shapes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}.shapes span{flex:1 1 100%}
+.shp{display:inline-flex;gap:8px;align-items:center}.shp[aria-pressed=true]{background:var(--berry);color:#fff}
 .stepper{display:flex;gap:8px;align-items:center}.mgv{flex:1;text-align:center;font:600 18px Fredoka,Inter,sans-serif;color:var(--berryd)}.stepper button{min-width:44px;padding:0;font-size:20px;flex:none}
 .step{display:block;font:600 17px/1.2 Fredoka,Inter,sans-serif;color:var(--berryd);margin-bottom:6px}
 .f label.step{display:block}
@@ -109,11 +111,13 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
       <img id="thumb" alt="Foto escolhida">
       <span><b>Escolher foto</b><small id="fname">Agora tem uma foto de exemplo. Também dá para arrastar a foto para cá.</small></span>
     </label>
+    <div class="shapes"><span>Ou use uma forma pronta, desenhada ponto a ponto:</span>
+      <button type="button" class="shp" data-shape="heart"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Coração</button></div>
 
-    <div class="f"><label class="step" for="fr">2. Qual parte da foto?</label>
-      <select id="fr"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
+    <div class="f" id="partbox"><label class="step" for="fr">2. Qual parte da foto?</label>
+      <div id="photoopts"><select id="fr"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
       <div class="crop" id="crop"><img id="cropimg" alt="Foto: arraste para escolher a parte"><div class="sel" id="sel" hidden></div></div>
-      <small>Ou <b>arraste na foto</b> para escolher você mesma a parte, por exemplo só o rosto. <button type="button" class="lnk" id="clr" hidden>Voltar para a foto toda</button></small>
+      <small>Ou <b>arraste na foto</b> para escolher você mesma a parte, por exemplo só o rosto. <button type="button" class="lnk" id="clr" hidden>Voltar para a foto toda</button></small></div>
       <div id="mgbox"><label class="q" for="mg">Fundo em volta do desenho</label>
       <div class="stepper"><button type="button" id="mgm" aria-label="Menos fundo">−</button><output id="mgo" class="mgv"></output><button type="button" id="mgp" aria-label="Mais fundo">+</button></div>
       <input type="hidden" id="mg" value="1"><small>Quantos pontos de fundo ficam em cada lado do desenho.</small></div></div>
@@ -193,7 +197,7 @@ function loadSource(img){
   wctx.fillStyle='#fff';wctx.fillRect(0,0,work.width,work.height);wctx.drawImage(img,0,0,work.width,work.height);
   src={w:work.width,h:work.height,d:wctx.getImageData(0,0,work.width,work.height).data};
   $('#thumb').src=work.toDataURL('image/jpeg',0.8);
-  subjDet=findSubject(src,false);manual=null;drawKey='';tightKey='';$('#cropimg').src=$('#thumb').src;
+  shape=null;setShapeUI();subjDet=findSubject(src,false);manual=null;drawKey='';tightKey='';$('#cropimg').src=$('#thumb').src;
   build();
 }
 
@@ -493,6 +497,30 @@ function sortPal(){
   order.forEach((o,i)=>map[o]=i);for(let i=0;i<grid.length;i++)grid[i]=map[grid[i]];pal=order.map(o=>pal[o]);
 }
 
+// formas prontas: desenhadas direto na grade, ponto a ponto
+let shape=null,shapePal=[[255,255,255],[205,20,45]];
+function heartGrid(w,chh){
+  const R=w*0.27,cx1=w*0.27,cx2=w*0.73,H=w*0.8,rows=Math.round(H/chh)+1;
+  const inside=(x,y)=>{if((x-cx1)**2+(y-R)**2<=R*R||(x-cx2)**2+(y-R)**2<=R*R)return true;if(y<R||y>H)return false;const t=(y-R)/(H-R);return Math.abs(x-w/2)<=(w/2)*(1-t)+0.15};
+  let g=[];for(let r=0;r<rows;r++){const row=[];for(let c=0;c<w;c++)row.push(inside(c+0.5,(r+0.5)*chh)?1:0);g.push(row)}
+  for(const c of(w%2?[w>>1]:[w/2-1,w/2]))g[0][c]=0;
+  for(const row of g)for(let c=0;c<w>>1;c++)row[w-1-c]=row[c];
+  g=g.filter(row=>row.some(v=>v));
+  // o vão do meio só na primeira carreira
+  for(let r=1;r<g.length;r++)for(let c=1;c<w-1;c++)if(!g[r][c]&&g[r][c-1]&&g[r][c+1])g[r][c]=1;
+  // parte de baixo clássica: depois da carreira mais larga, 1 ponto a menos de cada lado por carreira
+  let last=0,best=0;g.forEach((row,r)=>{const n=row.reduce((a,b)=>a+b,0);if(n>=best){best=n;last=r}});
+  const out=g.slice(0,last+1);
+  for(let wd=best-2;wd>=1;wd-=2){const row=new Array(w).fill(0),s=(w-wd)/2;for(let c=s;c<s+wd;c++)row[c]=1;out.push(row)}
+  return out;
+}
+function buildShape(){
+  const total=+$('#w').value,m=Math.min(+$('#mg').value,Math.floor((total-5)/2)),ic=total-2*m,g=heartGrid(ic,gauge().ratio),R=g.length+2*m;
+  cols=total;rows=R;grid=new Uint8Array(cols*rows);pal=shapePal.map(p=>p.slice());
+  for(let r=0;r<g.length;r++)for(let c=0;c<ic;c++)grid[(r+m)*cols+c+m]=g[r][c];
+  lastCrop={w:ic,h:g.length*gauge().ratio};loadDone();undo=[];brush=1;renderAll();showSize();toNext();
+  $('#mgbox').hidden=false;$('#note').textContent='Forma pronta: o coração é desenhado ponto a ponto no tamanho escolhido. Troque as cores na legenda, mais abaixo.';
+}
 let subjDet=null,manual=null,lastCrop=null,done=new Set(),drawing=false,drawKey='',tight=null,tightKey='';
 // carreiras feitas: guardadas por foto + tamanho do gráfico
 const doneKey=()=>'gc-done|'+($('#fname').textContent||'')+'|'+cols+'x'+rows;
@@ -518,6 +546,7 @@ function fromWidth(cm){if(cm>0)setCols(cm/10*gauge().s)}
 // altura em cm -> carreiras -> pontos de largura, pela proporção da parte usada da foto
 function fromHeight(cm){if(!(cm>0)||!lastCrop)return;const g=gauge();setCols(cm/10*g.r*g.ratio*(lastCrop.w/lastCrop.h))}
 function build(){
+  if(shape){buildShape();return}
   if(!src)return;
   const mode=$('#fr').value;
   const o={cols:+$('#w').value,K:+$('#k').value,ratio:gauge().ratio,clean:+$('#cl').value,bg:!manual&&mode==='auto',detail:true,
@@ -605,7 +634,7 @@ $('#rs').addEventListener('click',build);
 
 $('#leg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;brush=+b.dataset.i;renderSide();if(!$('#ed').checked){$('#ed').checked=true;setEdit()}msg('Pincel: cor '+LET[brush]+'. Clique ou arraste no gráfico.')});
 $('#leg').addEventListener('input',e=>{if(e.target.type!=='color')return;const i=+e.target.dataset.i;pal[i]=unhex(e.target.value);drawGrid();const sw=e.target.parentNode.querySelector('.sw');sw.style.background=e.target.value;sw.style.color=tx(pal[i])});
-$('#leg').addEventListener('change',e=>{if(e.target.type==='color')renderSide()});
+$('#leg').addEventListener('change',e=>{if(e.target.type!=='color')return;if(shape)shapePal[+e.target.dataset.i]=unhex(e.target.value);renderSide()});
 
 function setEdit(){wrap.classList.toggle('editing',$('#ed').checked)}
 $('#ed').addEventListener('change',setEdit);
@@ -682,6 +711,10 @@ function setMg(v){$('#mg').value=Math.max(0,Math.min(3,v));$('#mgo').textContent
 $('#mgm').addEventListener('click',()=>{setMg(+$('#mg').value-1);build()});
 $('#mgp').addEventListener('click',()=>{setMg(+$('#mg').value+1);build()});
 try{const v=localStorage.getItem('gc-mg');setMg(v!==null?+v:1)}catch(_){setMg(1)}
+function setShapeUI(){document.querySelectorAll('.shp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shape===shape)));
+  $('#photoopts').hidden=!!shape;$('#partbox').querySelector('.step').textContent=shape?'2. Fundo em volta':'2. Qual parte da foto?'}
+document.querySelectorAll('.shp').forEach(b=>b.addEventListener('click',()=>{shape=b.dataset.shape;manual=null;setShapeUI();
+  $('#fname').textContent='Coração (forma pronta)';const w=parseFloat($('#wcm').value);if(w>0)fromWidth(w);else build()}));
 const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
 const ro=new ResizeObserver(()=>drawGrid());ro.observe(wrap);
