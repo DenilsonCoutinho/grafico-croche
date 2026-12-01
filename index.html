@@ -128,7 +128,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 
 
     <div class="f"><label for="w">Pontos na largura <output id="wo"></output></label>
-      <div class="stepper"><button type="button" id="wm" aria-label="Um ponto a menos">−</button><input type="range" id="w" min="10" max="250" value="50"><button type="button" id="wp" aria-label="Um ponto a mais">+</button></div>
+      <div class="stepper"><button type="button" id="wm" aria-label="Um ponto a menos">−</button><input type="range" id="w" min="5" max="250" value="50"><button type="button" id="wp" aria-label="Um ponto a mais">+</button></div>
       <small>Muda junto com o tamanho. Para uma peça pequena e nítida, use poucos pontos: um coração fica bom com 12 a 16.</small></div>
     <div class="f"><label for="k">Quantas cores de linha <output id="ko"></output></label><input type="range" id="k" min="2" max="16" value="5"></div>
     <div class="f"><label for="cl">Tirar pontinhos soltos <output id="clo"></output></label><input type="range" id="cl" min="0" max="3" value="2">
@@ -403,12 +403,15 @@ function heartGrid(w,chh){
   g=g.filter(row=>row.some(v=>v));
   // o vão do meio fica nas duas primeiras carreiras
   for(let r=2;r<g.length;r++)for(let c=1;c<w-1;c++)if(!g[r][c]&&g[r][c-1]&&g[r][c+1])g[r][c]=1;
-  // parte de baixo clássica: depois da carreira mais larga, 1 ponto a menos de cada lado por carreira
-  let last=0,best=0;g.forEach((row,r)=>{const n=row.reduce((a,b)=>a+b,0);if(n>=best){best=n;last=r}});
-  const out=g.slice(0,last+1);
-  // 2 carreiras com 1 ponto a menos de cada lado, depois desce em ponta
-  if(best-2>=1){const row=new Array(w).fill(0),s0=(w-(best-2))/2;for(let c=s0;c<s0+best-2;c++)row[c]=1;out.push(row)}
-  for(let wd=best-2;wd>=1;wd-=2){const row=new Array(w).fill(0),s=(w-wd)/2;for(let c=s;c<s+wd;c++)row[c]=1;out.push(row)}
+  // parte de baixo clássica: carreiras cheias (cerca de 30% da largura), depois 1 ponto a menos de cada lado por carreira;
+  // em corações a partir de 11 pontos, a primeira carreira menor se repete
+  let best=0;g.forEach(row=>{const n=row.reduce((a,b)=>a+b,0);if(n>best)best=n});
+  const first=g.findIndex(row=>row.reduce((a,b)=>a+b,0)===best),top=g.slice(0,first);
+  const full=Math.max(1,Math.round(w*0.3)),fullRow=g[first].slice(),out=top.slice();
+  for(let i=0;i<full;i++)out.push(fullRow.slice());
+  const vrow=wd=>{const row=new Array(w).fill(0),s=(w-wd)/2;for(let c=s;c<s+wd;c++)row[c]=1;return row};
+  if(w>=11&&best-2>=1)out.push(vrow(best-2));
+  for(let wd=best-2;wd>=1;wd-=2)out.push(vrow(wd));
   return out;
 }
 
@@ -550,9 +553,9 @@ function showSize(){const z=sizeCm(),a=document.activeElement;
   if(a!==$('#wcm'))$('#wcm').value=Math.round(z.w*10)/10;
   if(a!==$('#hcm'))$('#hcm').value=Math.round(z.h*10)/10;
   $('#cmv').textContent='≈ '+fmt(z.w)+' × '+fmt(z.h)+' cm'}
-function setCols(n,why){const g=gauge(),want=Math.round(n),c=Math.max(10,Math.min(250,want));
+function setCols(n,why){const g=gauge(),want=Math.round(n),c=Math.max(5,Math.min(250,want));
   if(want>250)msg('Com essa linha, esse tamanho precisaria de '+want+' pontos na largura, e o máximo é 250. Diminua o tamanho ou use uma linha mais grossa.');
-  else if(want<10)msg('Com essa linha, esse tamanho daria só '+want+' pontos, e o mínimo é 10. Aumente o tamanho ou use uma linha mais fina.');
+  else if(want<5)msg('Com essa linha, esse tamanho daria só '+want+' pontos, e o mínimo é 5. Aumente o tamanho ou use uma linha mais fina.');
   $('#w').value=c;outs();build()}
 function fromWidth(cm){if(cm>0)setCols(cm/10*gauge().s)}
 // altura em cm -> carreiras -> pontos de largura, pela proporção da parte usada da foto
@@ -722,7 +725,7 @@ $('#wp').addEventListener('click',()=>{$('#w').value=+$('#w').value+1;outs();bui
 function setMg(v){$('#mg').value=Math.max(0,Math.min(3,v));$('#mgo').textContent=$('#mg').value==='0'?'sem fundo':$('#mg').value+(+$('#mg').value===1?' ponto':' pontos');try{localStorage.setItem('gc-mg',$('#mg').value)}catch(_){}}
 // mudar o fundo em volta não mexe no desenho: tira ou põe pontos só ao redor (1 de cada lado)
 function changeMg(dv){const old=+$('#mg').value;setMg(old+dv);const d=+$('#mg').value-old;if(!d)return;
-  $('#w').value=Math.max(10,Math.min(250,+$('#w').value+2*d));outs();build()}
+  $('#w').value=Math.max(5,Math.min(250,+$('#w').value+2*d));outs();build()}
 $('#mgm').addEventListener('click',()=>changeMg(-1));
 $('#mgp').addEventListener('click',()=>changeMg(1));
 try{const v=localStorage.getItem('gc-mg');setMg(v!==null?+v:1)}catch(_){setMg(1)}
