@@ -65,6 +65,8 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .rodape{padding:24px max(5vw,16px);color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:720px){
   .acoes{flex-direction:column}.acoes .botao{width:100%}
-  .exemplos{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:calc(-1*max(5vw,16px))}
-  .exemplo{scroll-snap-align:start}
+  .exemplos{grid-template-columns:repeat(2,1fr);gap:10px}
+  .exemplo{border-radius:14px}
+  .exemplo figcaption{padding:8px 10px 12px;font-size:13px;line-height:1.4}
+  .exemplo figcaption b{font-size:16px}
 }

@@ -1,6 +1,10 @@
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
+  { src: "/exemplos/cachorro-deitado.jpg", w: 676, h: 900, titulo: "Retrato do seu pet", texto: "Uma foto do cachorro vira quadro, com orelhas, focinho e patinhas." },
+  { src: "/exemplos/cachorro-com-nome.jpg", w: 640, h: 853, titulo: "Pet com o nome", texto: "O retrato e o nome do bichinho embaixo, com um coração." },
+  { src: "/exemplos/salsicha-na-sala.jpg", w: 600, h: 750, titulo: "Quadro para a sala", texto: "Tons de marrom e caramelo para um retrato com sombra e brilho no olhar." },
+  { src: "/exemplos/gato-espreguicando.jpg", w: 720, h: 900, titulo: "Gato se espreguiçando", texto: "Desenho com contorno preto e vários tons de cinza." },
   { src: "/exemplos/coracao-em-chamas.jpg", w: 720, h: 900, titulo: "Quadro de parede", texto: "Um desenho com 4 cores, com borda e um palito para pendurar." },
   { src: "/exemplos/gato-na-lua.jpg", w: 632, h: 900, titulo: "Cena com fundo", texto: "Lua, galho e gatinho em silhueta: poucas cores, muito efeito." },
   { src: "/exemplos/personagem.jpg", w: 675, h: 900, titulo: "Muitos detalhes", texto: "Olhos, boca e contorno bem marcados. Peça de fã, só para mostrar o nível de detalhe." },
