@@ -34,8 +34,8 @@ export default function Inicio() {
           <h1>Sua foto vira gráfico de crochê</h1>
           <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
           <div className="acoes">
-            <a className="botao forte" href={CHECKOUT}>Quero o meu</a>
-            <a className="botao escuro" href="/entrar">Já comprei: entrar</a>
+            <a className="botao forte" href={CHECKOUT}>Quero o meu <span aria-hidden="true">→</span></a>
+            <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
           </div>
           <p className="preco">R$ 29,90 · pagamento único · acesso na hora</p>
         </div>
@@ -84,7 +84,7 @@ export default function Inicio() {
           <h2>Comece hoje</h2>
           <p className="valor"><strong>R$ 29,90</strong> pagamento único</p>
           <p>Sem mensalidade. 7 dias de garantia.</p>
-          <a className="botao" href={CHECKOUT}>Quero o meu</a>
+          <a className="botao grande" href={CHECKOUT}>Quero o meu por R$ 29,90 <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
