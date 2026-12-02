@@ -57,6 +57,7 @@ export default function Inicio() {
               </figure>
             ))}
           </div>
+          <p className="arraste" aria-hidden="true">Arraste para o lado para ver mais →</p>
           <ul className="ideias" aria-label="Mais ideias">
             {IDEIAS.map((i) => <li key={i}>{i}</li>)}
           </ul>
