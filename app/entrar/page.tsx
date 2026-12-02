@@ -16,6 +16,10 @@ export default function Entrar() {
     const { error } = await authClient.signIn.email({ email: email.trim(), password: senha });
     setEnviando(false);
     if (error) {
+      if (error.code === "INVALID_ORIGIN") {
+        setErro("Abra o site pelo endereço www.desenhoemcroche.com e tente de novo.");
+        return;
+      }
       setErro(
         error.status === 403 || error.status === 401
           ? "E-mail ou senha errados, ou a compra ainda não foi liberada. Use o mesmo e-mail da compra."
