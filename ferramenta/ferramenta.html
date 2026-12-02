@@ -89,8 +89,7 @@ button.pri{background:var(--berry);color:#fff}
 .gcard .gb{display:flex;gap:6px}.gcard .gb button{flex:1;min-height:40px;padding:0 8px;font-size:14px}
 .gcard.atual{border-color:var(--berry);box-shadow:0 0 0 1px var(--berry)}
 .gtop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin:0 0 16px}
-#gtabs button[aria-selected="true"],.gsize button[aria-pressed="true"]{background:var(--berry);color:#fff;border-color:var(--berry)}
-.gsize{display:flex;gap:6px;align-items:center}.gsize .q{margin-right:4px}.gsize button{min-height:40px;padding:0 14px}
+#gtabs button[aria-selected="true"]{background:var(--berry);color:#fff;border-color:var(--berry)}
 .galeria{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .gitem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;text-align:center;cursor:pointer;font:inherit;color:inherit}
 .gitem:hover{border-color:var(--berry)}.gitem canvas{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:10px;image-rendering:pixelated}
@@ -187,7 +186,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
   <h2>Galeria de gráficos prontos</h2>
   <p class="hint">Escolha um desenho e toque nele: o gráfico abre na tela "Fazer gráfico", com a receita carreira por carreira. Dá para mudar as cores com o pincel, salvar e baixar o PDF.</p>
   <div class="gtop"><div class="chips" id="gtabs" role="tablist" aria-label="Grupos de desenhos"></div>
-    <div class="gsize" role="group" aria-label="Tamanho"><span class="q">Tamanho</span><button type="button" data-t="p" aria-pressed="true">Pequeno</button><button type="button" data-t="m" aria-pressed="false">Médio</button></div></div>
+</div>
   <div id="glista" class="lista galeria"><p class="hint">Carregando...</p></div>
 </div></section>
 
@@ -835,24 +834,22 @@ window.addEventListener('hashchange',()=>mostrar(location.hash.slice(1)));
 mostrar(location.hash.slice(1));
 
 // ===== Galeria: gráficos prontos =====
-let gal=null,gGrupo='amor',gTam='p';
+let gal=null,gGrupo='amor',gTam='m';
 function gMini(q){const s=Math.max(2,Math.floor(96/Math.max(q.cols,q.rows))),c=document.createElement('canvas');c.width=q.cols*s;c.height=Math.round(q.rows*s*gauge().ratio);const g=c.getContext('2d'),h=c.height/q.rows;
   for(let i=0;i<q.g.length;i++){g.fillStyle='rgb('+q.pal[parseInt(q.g[i],36)]+')';g.fillRect((i%q.cols)*s,Math.floor(i/q.cols)*h,s,Math.ceil(h))}c.setAttribute('aria-hidden','true');return c}
 function gRender(){if(!gal)return;
   $('#gtabs').innerHTML=gal.grupos.map(g=>'<button type="button" role="tab" data-g="'+g.id+'" aria-selected="'+(g.id===gGrupo)+'">'+escH(g.nome)+'</button>').join('');
-  document.querySelectorAll('.gsize button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===gTam)));
   const box=$('#glista');box.innerHTML='';
   gal.itens.filter(it=>it.grupo===gGrupo).forEach(it=>{const q=it.tamanhos[gTam],b=document.createElement('button');b.type='button';b.className='gitem';b.dataset.id=it.id;
     b.append(gMini(q));const t=document.createElement('b');t.textContent=it.nome;const sm=document.createElement('small');sm.textContent=q.cols+' × '+q.rows+' pontos';b.append(t,sm);box.append(b)})}
 async function galeria(){try{gal=await api('/api/galeria');gRender()}catch(e){if(e.message!=='login')$('#glista').innerHTML='<p class="hint">Não deu para carregar a galeria agora.</p>'}}
 function abrirPronto(id){const it=gal&&gal.itens.find(x=>x.id===id);if(!it)return;const q=it.tamanhos[gTam];
   src=null;currentId=null;currentNome='';cols=q.cols;rows=q.rows;pal=q.pal.map(c=>c.slice());grid=Uint8Array.from(q.g,ch=>parseInt(ch,36));
-  $('#w').value=cols;outs();$('#fname').textContent=it.nome+(gTam==='p'?' (pequeno)':' (médio)');lastCrop={w:cols,h:rows*gauge().ratio};
+  $('#w').value=cols;outs();$('#fname').textContent=it.nome;lastCrop={w:cols,h:rows*gauge().ratio};
   loadDone();undo=[];brush=0;renderAll();showSize();toNext();markCurrent();$('#mgbox').hidden=true;
   $('#note').textContent='Gráfico pronto da galeria: '+it.nome+'. Toque em "Pintar clicando no gráfico" para trocar as cores. Para guardar, toque em "Salvar gráfico".';
   irPara('fazer')}
 $('#gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gGrupo=b.dataset.g;gRender()}});
-document.querySelector('.gsize').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){gTam=b.dataset.t;gRender()}});
 $('#glista').addEventListener('click',e=>{const b=e.target.closest('.gitem');if(b)abrirPronto(b.dataset.id)});
 galeria();
 

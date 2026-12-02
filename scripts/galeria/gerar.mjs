@@ -362,7 +362,9 @@ const itens = DES.map(({ grupo, id, nome, d }) => {
   return { grupo, id, nome, tamanhos };
 });
 mkdirSync(join(RAIZ, "lib"), { recursive: true });
-writeFileSync(join(RAIZ, "lib", "galeria.json"), JSON.stringify({ grupos: GRUPOS, itens }));
+// só o tamanho médio vai para o app
+const itensApp = itens.map((it) => ({ ...it, tamanhos: { m: it.tamanhos.m } }));
+writeFileSync(join(RAIZ, "lib", "galeria.json"), JSON.stringify({ grupos: GRUPOS, itens: itensApp }));
 
 // ---------- prévia em PNG (para conferir) ----------
 function png(w, h, px) {
