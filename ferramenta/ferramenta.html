@@ -172,7 +172,6 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
     <div class="acts">
       <button id="un">Desfazer</button>
       <button id="rs">Recalcular da foto</button>
-      <button id="ci">Copiar imagem do gráfico</button>
       <button id="sv" class="pri">Salvar gráfico</button>
       <button id="pdf" class="pri">Baixar PDF</button>
       <span id="msg" role="status"></span>
@@ -720,9 +719,6 @@ $('#file').addEventListener('change',e=>openFile(e.target.files[0]));
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();openFile(e.dataTransfer.files[0])});
 
-$('#ci').addEventListener('click',()=>{
-  cv.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);msg('Imagem copiada. Cole no WhatsApp, Canva ou Word.')}catch(_){msg('O navegador bloqueou a cópia da imagem. Tire um print do gráfico.')}},'image/png');
-});
 $('#cp').addEventListener('click',async()=>{
   const NL=String.fromCharCode(10);
   const leg=pal.map((p,i)=>LET[i]+' = '+hex(p)).join(NL);
