@@ -1,19 +1,64 @@
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
+const EXEMPLOS = [
+  { src: "/exemplos/coracao-em-chamas.jpg", w: 720, h: 900, titulo: "Quadro de parede", texto: "Um desenho com 4 cores, com borda e um palito para pendurar." },
+  { src: "/exemplos/gato-na-lua.jpg", w: 632, h: 900, titulo: "Cena com fundo", texto: "Lua, galho e gatinho em silhueta: poucas cores, muito efeito." },
+  { src: "/exemplos/casal-fio-vermelho.jpg", w: 675, h: 900, titulo: "Um desenho seu", texto: "Ilustração de pessoas com um fio vermelho atravessando a peça." },
+];
+
+const IDEIAS = ["Foto do pet", "Nome da criança", "Logo da sua loja", "Almofada", "Tapete", "Bolsa", "Chaveiro", "Quadro de parede", "Capa de caderno", "Lembrancinha"];
+
+const VEM = [
+  ["Qualquer foto ou desenho", "Envie a imagem e escolha quantas cores quer. O app simplifica e deixa o desenho nítido."],
+  ["Tamanho em centímetros", "Diga a largura da peça e a agulha (2 a 4 mm). O app calcula os pontos e as carreiras."],
+  ["Receita carreira por carreira", "Quantos pontos de cada cor, em ordem, e você marca cada carreira terminada."],
+  ["Galeria de gráficos prontos", "62 desenhos para começar: bichinhos, flores, comidas, letras e números."],
+  ["Salva e imprime", "Seus gráficos ficam guardados na sua conta e saem em PDF para imprimir."],
+  ["No celular ou no computador", "Entre com seu e-mail e senha de onde estiver."],
+];
+
+const PERGUNTAS = [
+  ["Funciona com qualquer foto?", "Sim. Fotos com o bicho ou a pessoa bem de frente e fundo simples ficam melhores. Desenhos e logos ficam muito nítidos."],
+  ["Preciso saber muito de crochê?", "Saber fazer ponto baixo já basta. A receita diz quantos pontos de cada cor fazer em cada carreira."],
+  ["Como recebo o acesso?", "Logo depois da compra chega um e-mail para você criar sua senha. Depois é só entrar no site."],
+  ["É mensalidade?", "Não. É um pagamento único de R$ 29,90 e você usa quanto quiser."],
+  ["E se eu não gostar?", "Você tem 7 dias de garantia para pedir o dinheiro de volta."],
+];
+
 export default function Inicio() {
   return (
-    <main>
+    <main className="inicio">
       <header className="topo">
         <div className="wrap">
           <h1>Sua foto vira gráfico de crochê</h1>
           <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
           <div className="acoes">
-            <a className="botao claro" href={CHECKOUT}>Quero o meu</a>
-            <a className="botao" style={{ background: "#2a1830" }} href="/entrar">Já comprei: entrar</a>
+            <a className="botao forte" href={CHECKOUT}>Quero o meu</a>
+            <a className="botao escuro" href="/entrar">Já comprei: entrar</a>
           </div>
+          <p className="preco">R$ 29,90 · pagamento único · acesso na hora</p>
         </div>
       </header>
+
       <section className="secao">
+        <div className="wrap">
+          <h2>O que dá para fazer</h2>
+          <p className="sub">Peças em tapeçaria de crochê feitas a partir de um gráfico. Cada quadradinho do gráfico vira um ponto.</p>
+          <div className="exemplos">
+            {EXEMPLOS.map((e) => (
+              <figure key={e.src} className="exemplo">
+                <img src={e.src} width={e.w} height={e.h} alt={`${e.titulo}: ${e.texto}`} loading="lazy" />
+                <figcaption><b>{e.titulo}</b>{e.texto}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <ul className="ideias" aria-label="Mais ideias">
+            {IDEIAS.map((i) => <li key={i}>{i}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="secao suave">
         <div className="wrap">
           <h2>Como funciona</h2>
           <div className="passos">
@@ -23,6 +68,37 @@ export default function Inicio() {
           </div>
         </div>
       </section>
+
+      <section className="secao">
+        <div className="wrap">
+          <h2>O que vem no app</h2>
+          <div className="vem">
+            {VEM.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="secao suave">
+        <div className="wrap chamada">
+          <h2>Comece hoje</h2>
+          <p className="valor"><strong>R$ 29,90</strong> pagamento único</p>
+          <p>Sem mensalidade. 7 dias de garantia.</p>
+          <a className="botao" href={CHECKOUT}>Quero o meu</a>
+        </div>
+      </section>
+
+      <section className="secao">
+        <div className="wrap">
+          <h2>Perguntas</h2>
+          <div className="perguntas">
+            {PERGUNTAS.map(([p, r]) => (
+              <details key={p}><summary>{p}</summary><p>{r}</p></details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="rodape"><div className="wrap">Desenho em Crochê · <a href="/entrar">Entrar</a></div></footer>
     </main>
   );
 }
