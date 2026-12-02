@@ -20,6 +20,14 @@ export default function Entrar() {
         setErro("Abra o site pelo endereço www.desenhoemcroche.com e tente de novo.");
         return;
       }
+      if (!error.status) {
+        setErro("Sem conexão com a internet. Confira e tente de novo.");
+        return;
+      }
+      if (error.status === 429) {
+        setErro("Muitas tentativas seguidas. Espere um minuto e tente de novo.");
+        return;
+      }
       setErro(
         error.status === 403 || error.status === 401
           ? "E-mail ou senha errados, ou a compra ainda não foi liberada. Use o mesmo e-mail da compra."
@@ -27,6 +35,7 @@ export default function Entrar() {
       );
       return;
     }
+    setEnviando(true);
     window.location.href = "/painel";
   }
 
@@ -39,7 +48,7 @@ export default function Entrar() {
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="senha">Senha</label>
         <CampoSenha id="senha" autoComplete="current-password" value={senha} onChange={setSenha} />
-        <button className="botao" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
+        <button className="botao" disabled={enviando} aria-busy={enviando}>{enviando && <span className="gira" aria-hidden="true" />}{enviando ? "Entrando..." : "Entrar"}</button>
       </form>
       {erro && <p className="msg erro" role="alert">{erro}</p>}
       <div className="links">

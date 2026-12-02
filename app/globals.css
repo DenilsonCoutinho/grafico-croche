@@ -71,3 +71,8 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
   .exemplo{scroll-snap-align:start}
   .arraste{display:block}
 }
+
+/* carregando */
+.gira{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;display:inline-block;margin-right:10px;animation:gira .7s linear infinite;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gira{animation-duration:2s}}

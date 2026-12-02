@@ -6,12 +6,24 @@ export default function EsqueciSenha() {
   const [email, setEmail] = useState("");
   const [feito, setFeito] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
+    setErro("");
     setEnviando(true);
-    await authClient.requestPasswordReset({ email: email.trim(), redirectTo: `${window.location.origin}/criar-senha` });
+    const { error } = await authClient.requestPasswordReset({ email: email.trim(), redirectTo: `${window.location.origin}/criar-senha` });
     setEnviando(false);
+    if (error) {
+      setErro(
+        !error.status
+          ? "Sem conexão com a internet. Confira e tente de novo."
+          : error.status === 429
+            ? "Muitos pedidos seguidos. Espere um minuto e tente de novo."
+            : "Não deu para mandar o link agora. Tente de novo.",
+      );
+      return;
+    }
     setFeito(true);
   }
 
@@ -25,7 +37,8 @@ export default function EsqueciSenha() {
         <form onSubmit={enviar}>
           <label htmlFor="email">E-mail</label>
           <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="botao" disabled={enviando}>{enviando ? "Enviando..." : "Mandar o link"}</button>
+          {erro && <p className="msg erro" role="alert">{erro}</p>}
+          <button className="botao" disabled={enviando} aria-busy={enviando}>{enviando && <span className="gira" aria-hidden="true" />}{enviando ? "Enviando..." : "Mandar o link"}</button>
         </form>
       )}
       <div className="links"><a href="/entrar">Voltar para entrar</a></div>

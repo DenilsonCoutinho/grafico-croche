@@ -69,7 +69,25 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 button:hover{background:var(--soft)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 button.pri{background:var(--berry);color:#fff}
-#msg{color:var(--muted);font-size:14px}
+.gwrap{position:relative}
+.montando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.82);border-radius:12px;font-weight:600;color:var(--berryd);z-index:2}
+@media(prefers-color-scheme:dark){.montando{background:rgba(20,14,22,.82)}}
+.montando[hidden]{display:none}
+.gira{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;display:inline-block;animation:gira .7s linear infinite;flex:none;vertical-align:-3px}
+button .gira{margin-right:8px}
+@keyframes gira{to{transform:rotate(360deg)}}
+button[aria-busy="true"]{opacity:.75;cursor:progress}
+.carregando{display:flex;align-items:center;gap:10px}
+.toasts{position:fixed;z-index:50;right:16px;top:16px;display:grid;gap:10px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 14px;border-radius:14px;background:#2a1830;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:15px;line-height:1.4;animation:entra .2s ease-out}
+.toast.ok{background:#1f6b3d}.toast.erro{background:#b3261e}
+.toast .ti{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:700;font-size:13px}
+.toast .tt{flex:1;padding-top:1px}
+.toast .tx{flex:none;background:none;border:0;color:#fff;font-size:22px;line-height:1;width:32px;height:32px;margin:-6px -4px 0 0;cursor:pointer;opacity:.85;min-height:0;padding:0}
+.toast.sai{opacity:0;transform:translateY(-6px);transition:.2s}
+@keyframes entra{from{opacity:0;transform:translateY(-8px)}}
+@media(max-width:620px){.toasts{top:auto;bottom:16px;left:16px;right:16px;width:auto}@keyframes entra{from{opacity:0;transform:translateY(8px)}}}
+@media(prefers-reduced-motion:reduce){.gira{animation-duration:2s}.toast{animation:none}}
 .conta{display:flex;gap:16px;align-items:center;justify-content:flex-end;padding:8px max(5vw,16px);background:var(--berryd);color:#fff;font-size:15px}
 .conta{flex-wrap:wrap;row-gap:8px}.conta span{margin-right:auto}
 .abas{display:flex;gap:6px;flex-wrap:wrap}
@@ -168,13 +186,12 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
     <div class="res"><strong id="dim"></strong><em id="cmv"></em><span id="tot"></span>
       <div class="zoom" role="group" aria-label="Zoom do gráfico"><button id="zo" aria-label="Diminuir zoom">−</button><span id="zv">100%</span><button id="zi" aria-label="Aumentar zoom">+</button><button id="zf">Caber na tela</button></div></div>
     <p id="note" class="note"></p>
-    <div id="wrap" class="wrap"><canvas id="cv" aria-label="Gráfico de crochê gerado"></canvas></div>
+    <div class="gwrap"><div id="wrap" class="wrap"><canvas id="cv" aria-label="Gráfico de crochê gerado"></canvas></div><div id="montando" class="montando" hidden><span class="gira" aria-hidden="true"></span>Montando o gráfico...</div></div>
     <div class="acts">
       <button id="un">Desfazer</button>
       <button id="rs">Recalcular da foto</button>
       <button id="sv" class="pri">Salvar gráfico</button>
       <button id="pdf" class="pri">Baixar PDF</button>
-      <span id="msg" role="status"></span>
     </div>
     <form id="svbox" class="svbox" hidden><label for="svname">Nome do gráfico</label><div class="svrow"><input id="svname" maxlength="80" placeholder="Ex.: Coração da Ana"><button class="pri" type="submit">Salvar</button><button type="button" id="svcancel">Cancelar</button></div></form>
   </section>
@@ -230,7 +247,17 @@ function lab2rgb(L,a,bb){let y=(L+16)/116,x=a/500+y,z=y-bb/200;const fi=t=>t**3>
 const hex=p=>'#'+p.map(v=>v.toString(16).padStart(2,'0')).join('');
 const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const tx=p=>(0.299*p[0]+0.587*p[1]+0.114*p[2])>150?'#2a1830':'#ffffff';
-function msg(t){const m=$('#msg');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>m.textContent='',4000)}
+// ===== Avisos (toasts) e carregando =====
+const toastBox=document.createElement('div');toastBox.className='toasts';document.body.append(toastBox);
+function toast(t,tipo){tipo=tipo||'info';if([...toastBox.querySelectorAll('.tt')].some(x=>x.textContent===t))return;const d=document.createElement('div');d.className='toast '+tipo;d.setAttribute('role',tipo==='erro'?'alert':'status');
+  d.innerHTML='<span class="ti" aria-hidden="true">'+(tipo==='erro'?'!':tipo==='ok'?'✓':'i')+'</span><span class="tt"></span><button type="button" class="tx" aria-label="Fechar aviso">×</button>';
+  d.querySelector('.tt').textContent=t;let foi=false;const fechar=()=>{if(foi)return;foi=true;d.classList.add('sai');setTimeout(()=>d.remove(),200)};
+  d.querySelector('.tx').onclick=fechar;toastBox.append(d);while(toastBox.children.length>3)toastBox.firstChild.remove();setTimeout(fechar,tipo==='erro'?7000:3500)}
+function msg(t,tipo){toast(t,tipo)}
+function carregando(btn,on,texto){if(!btn)return;if(on){if(btn.dataset.txt==null)btn.dataset.txt=btn.textContent;btn.disabled=true;btn.setAttribute('aria-busy','true');btn.innerHTML='<span class="gira" aria-hidden="true"></span>';btn.append(texto||btn.dataset.txt)}
+  else{if(btn.dataset.txt!=null)btn.textContent=btn.dataset.txt;delete btn.dataset.txt;btn.disabled=false;btn.removeAttribute('aria-busy')}}
+function erroMsg(e,padrao){return(!navigator.onLine||e instanceof TypeError)?'Sem conexão com a internet. Confira e tente de novo.':padrao}
+function montando(on){$('#montando').hidden=!on}
 
 function loadSource(img){
   const s=Math.min(1,600/Math.max(img.width,img.height));
@@ -601,8 +628,8 @@ function showSize(){const z=sizeCm(),a=document.activeElement;
   if(a!==$('#hcm'))$('#hcm').value=Math.round(z.h*10)/10;
   $('#cmv').textContent='≈ '+fmt(z.w)+' × '+fmt(z.h)+' cm'}
 function setCols(n,why){const g=gauge(),want=Math.round(n),c=Math.max(5,Math.min(250,want));
-  if(want>250)msg('Com essa linha, esse tamanho precisaria de '+want+' pontos na largura, e o máximo é 250. Diminua o tamanho ou use uma linha mais grossa.');
-  else if(want<5)msg('Com essa linha, esse tamanho daria só '+want+' pontos, e o mínimo é 5. Aumente o tamanho ou use uma linha mais fina.');
+  if(want>250)msg('Com essa linha, esse tamanho precisaria de '+want+' pontos na largura, e o máximo é 250. Diminua o tamanho ou use uma linha mais grossa.','erro');
+  else if(want<5)msg('Com essa linha, esse tamanho daria só '+want+' pontos, e o mínimo é 5. Aumente o tamanho ou use uma linha mais fina.','erro');
   $('#w').value=c;outs();build()}
 function fromWidth(cm){if(cm>0)setCols(cm/10*gauge().s)}
 // altura em cm -> carreiras -> pontos de largura, pela proporção da parte usada da foto
@@ -709,10 +736,11 @@ let raf=0;const rebuild=()=>{outs();cancelAnimationFrame(raf);raf=requestAnimati
 ['#w','#k','#cl'].forEach(s=>$(s).addEventListener('input',rebuild));
 
 function openFile(f){
-  if(!f||!f.type.startsWith('image/')){msg('Escolha um arquivo de imagem (JPG, PNG ou WebP).');return}
-  const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{$('#fname').textContent=f.name;loadSource(im);URL.revokeObjectURL(u)};
-  im.onerror=()=>{msg('Não consegui abrir essa imagem. Fotos HEIC do iPhone precisam virar JPG antes.');URL.revokeObjectURL(u)};
+  if(!f)return;
+  if(!f.type.startsWith('image/')){msg('Escolha um arquivo de imagem (JPG, PNG ou WebP).','erro');return}
+  const u=URL.createObjectURL(f),im=new Image();montando(true);
+  im.onload=()=>{$('#fname').textContent=f.name;setTimeout(()=>{try{loadSource(im)}catch(_){msg('Não deu para montar o gráfico com essa foto. Tente outra.','erro')}finally{montando(false);URL.revokeObjectURL(u)}},30)};
+  im.onerror=()=>{montando(false);msg('Não consegui abrir essa imagem. Fotos HEIC do iPhone precisam virar JPG antes.','erro');URL.revokeObjectURL(u)};
   im.src=u;
 }
 $('#file').addEventListener('change',e=>openFile(e.target.files[0]));
@@ -724,7 +752,7 @@ $('#cp').addEventListener('click',async()=>{
   const leg=pal.map((p,i)=>LET[i]+' = '+hex(p)).join(NL);
   const t=instr().map(o=>'Carr. '+o.k+' ('+o.dir+'): '+o.runs.map(([v,m])=>m+' '+LET[v]).join(', ')).join(NL);
   const z=sizeCm();
-  try{await navigator.clipboard.writeText('Gráfico '+cols+' × '+rows+' pontos'+NL+'Tamanho aproximado: '+fmt(z.w)+' × '+fmt(z.h)+' cm (linha de amigurumi, agulha de '+$('#hook').value.replace('.',',')+' mm)'+NL+NL+leg+NL+NL+t);msg('Receita copiada.')}catch(_){msg('O navegador bloqueou a cópia.')}
+  try{await navigator.clipboard.writeText('Gráfico '+cols+' × '+rows+' pontos'+NL+'Tamanho aproximado: '+fmt(z.w)+' × '+fmt(z.h)+' cm (linha de amigurumi, agulha de '+$('#hook').value.replace('.',',')+' mm)'+NL+NL+leg+NL+NL+t);msg('Receita copiada.','ok')}catch(_){msg('O navegador bloqueou a cópia. Selecione o texto e copie.','erro')}
 });
 
 function demoImage(){
@@ -787,34 +815,38 @@ function miniatura(){const s=Math.max(1,Math.floor(120/Math.max(cols,rows))),c=d
   for(let i=0;i<grid.length;i++){g.fillStyle='rgb('+pal[grid[i]]+')';g.fillRect((i%cols)*s,Math.floor(i/cols)*s,s,s)}return c.toDataURL('image/png')}
 async function api(url,opt={}){const r=await fetch(url,Object.assign({headers:{'content-type':'application/json'},credentials:'same-origin'},opt));
   if(r.status===401){location.href='/entrar';throw new Error('login')}if(!r.ok)throw new Error((await r.json().catch(()=>({}))).erro||'erro');return r.json()}
-function saveLater(){clearTimeout(saveT);saveT=setTimeout(()=>{if(currentId)api('/api/graficos/'+currentId,{method:'PUT',body:JSON.stringify({dados:dadosAtuais()})}).catch(()=>{})},800)}
-async function salvar(nome){if(!grid)return;
+let avisoAuto=0;
+function saveLater(){clearTimeout(saveT);saveT=setTimeout(()=>{if(currentId)api('/api/graficos/'+currentId,{method:'PUT',body:JSON.stringify({dados:dadosAtuais()})}).catch(e=>{if(e.message!=='login'&&Date.now()-avisoAuto>30000){avisoAuto=Date.now();msg(erroMsg(e,'Não deu para guardar sua última mudança. Toque em "Salvar alterações".'),'erro')}})},800)}
+async function salvar(nome,btn){if(!grid)return;btn=btn||$('#sv');carregando(btn,true,'Salvando...');
   try{const body={nome,dados:dadosAtuais(),miniatura:miniatura()};
     if(currentId){await api('/api/graficos/'+currentId,{method:'PUT',body:JSON.stringify(body)})}
     else{const r=await api('/api/graficos',{method:'POST',body:JSON.stringify(body)});currentId=r.id}
-    currentNome=nome;msg('Gráfico salvo em "Meus gráficos".');lista()}catch(e){if(e.message!=='login')msg('Não deu para salvar agora. Tente de novo.')}}
+    currentNome=nome;$('#svbox').hidden=true;carregando(btn,false);markCurrent();msg('Gráfico salvo em "Meus gráficos".','ok')}catch(e){carregando(btn,false);if(e.message!=='login')msg(erroMsg(e,'Não deu para salvar agora. Tente de novo.'),'erro')}}
 function markCurrent(){document.querySelectorAll('.gcard').forEach(c=>c.classList.toggle('atual',c.dataset.id===currentId));$('#sv').textContent=currentId?'Salvar alterações':'Salvar gráfico'}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function lista(){try{const it=await api('/api/graficos');
+async function lista(){if(!$('#lista .gcard'))$('#lista').innerHTML='<p class="hint carregando"><span class="gira" aria-hidden="true"></span>Carregando seus gráficos...</p>';
+  try{const it=await api('/api/graficos');
   $('#lista').innerHTML=it.length?it.map(g=>'<div class="gcard" data-id="'+escH(g.id)+'">'+(g.miniatura&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(g.miniatura)?'<img alt="" src="'+g.miniatura+'">':'')+
     '<b>'+escH(g.nome)+'</b><small>'+escH(new Date(g.atualizado_em).toLocaleDateString('pt-BR'))+'</small><div class="gb"><button type="button" data-ab="'+escH(g.id)+'">Abrir</button><button type="button" data-del="'+escH(g.id)+'">Apagar</button></div></div>').join('')
-    :'<p class="hint">Você ainda não salvou nenhum gráfico. Monte um gráfico e toque em "Salvar gráfico".</p>';markCurrent()}catch(e){if(e.message!=='login')$('#lista').innerHTML='<p class="hint">Não deu para carregar seus gráficos agora.</p>'}}
-async function abrir(id){try{const g=await api('/api/graficos/'+id),d=g.dados;
+    :'<p class="hint">Você ainda não salvou nenhum gráfico. Monte um gráfico e toque em "Salvar gráfico".</p>';markCurrent()}catch(e){if(e.message!=='login'){$('#lista').innerHTML='<p class="hint">Não deu para carregar seus gráficos agora. <button type="button" id="tentar">Tentar de novo</button></p>';msg(erroMsg(e,'Não deu para carregar seus gráficos.'),'erro')}}}
+async function abrir(id,btn){carregando(btn,true,'Abrindo...');try{const g=await api('/api/graficos/'+id),d=g.dados;carregando(btn,false);
     src=null;currentId=g.id;currentNome=g.nome;cols=d.cols;rows=d.rows;pal=d.pal;grid=unb64(d.grid);
     if(d.agulha&&HOOKS[d.agulha])$('#hook').value=d.agulha;$('#w').value=cols;outs();
     $('#fname').textContent=g.nome;lastCrop={w:cols,h:rows*gauge().ratio};
     done=new Set((d.done||[]).filter(k=>k>=1&&k<=rows));undo=[];brush=0;renderAll();showSize();toNext();markCurrent();
     $('#note').textContent='Gráfico salvo aberto. Você pode pintar e marcar carreiras. Para mudar o tamanho, suba a foto de novo.';
-    irPara('fazer')}catch(e){if(e.message!=='login')msg('Não deu para abrir esse gráfico.')}}
+    irPara('fazer')}catch(e){carregando(btn,false);if(e.message!=='login')msg(erroMsg(e,'Não deu para abrir esse gráfico. Tente de novo.'),'erro')}}
 $('#lista').addEventListener('click',async e=>{const ab=e.target.closest('[data-ab]'),del=e.target.closest('[data-del]');
-  if(ab)abrir(ab.dataset.ab);
+  if(e.target.id==='tentar'){lista();return}
+  if(ab)abrir(ab.dataset.ab,ab);
   if(del){if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='Toque de novo';setTimeout(()=>{del.dataset.ok='';del.textContent='Apagar'},3000);return}
-    try{await api('/api/graficos/'+del.dataset.del,{method:'DELETE'});if(currentId===del.dataset.del){currentId=null;markCurrent()}lista()}catch(_){}}});
+    carregando(del,true,'Apagando...');
+    try{await api('/api/graficos/'+del.dataset.del,{method:'DELETE'});if(currentId===del.dataset.del){currentId=null;markCurrent()}msg('Gráfico apagado.','ok');lista()}catch(e){carregando(del,false);del.dataset.ok='';del.textContent='Apagar';if(e.message!=='login')msg(erroMsg(e,'Não deu para apagar agora. Tente de novo.'),'erro')}}});
 $('#sv').addEventListener('click',()=>{if(!grid)return;if(currentId){salvar(currentNome);return}
   $('#svbox').hidden=false;$('#svname').value=($('#fname').textContent||'').replace(/\.[a-z0-9]+$/i,'').slice(0,80);$('#svname').focus()});
 $('#svcancel').addEventListener('click',()=>{$('#svbox').hidden=true});
-$('#svbox').addEventListener('submit',e=>{e.preventDefault();const n=$('#svname').value.trim()||'Meu gráfico';$('#svbox').hidden=true;salvar(n)});
-$('#sair').addEventListener('click',async()=>{try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'content-type':'application/json'},body:'{}',credentials:'same-origin'})}catch(_){}location.href='/entrar'});
+$('#svbox').addEventListener('submit',e=>{e.preventDefault();const n=$('#svname').value.trim()||'Meu gráfico';salvar(n,$('#svbox [type=submit]'))});
+$('#sair').addEventListener('click',async()=>{carregando($('#sair'),true,'Saindo...');try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'content-type':'application/json'},body:'{}',credentials:'same-origin'})}catch(_){}location.href='/entrar'});
 if(window.__USUARIA__)$('#ola').textContent='Olá, '+window.__USUARIA__.split(' ')[0]+'!';
 // salvar também as edições com o pincel
 cv.addEventListener('pointerup',()=>{if(currentId)saveLater()});
@@ -838,7 +870,8 @@ function gRender(){if(!gal)return;
   const box=$('#glista');box.innerHTML='';
   gal.itens.filter(it=>it.grupo===gGrupo).forEach(it=>{const q=it.tamanhos[gTam],b=document.createElement('button');b.type='button';b.className='gitem';b.dataset.id=it.id;
     b.append(gMini(q));const t=document.createElement('b');t.textContent=it.nome;const sm=document.createElement('small');sm.textContent=q.cols+' × '+q.rows+' pontos';b.append(t,sm);box.append(b)})}
-async function galeria(){try{gal=await api('/api/galeria');gRender()}catch(e){if(e.message!=='login')$('#glista').innerHTML='<p class="hint">Não deu para carregar a galeria agora.</p>'}}
+async function galeria(){$('#glista').innerHTML='<p class="hint carregando"><span class="gira" aria-hidden="true"></span>Carregando a galeria...</p>';
+  try{gal=await api('/api/galeria');gRender()}catch(e){if(e.message!=='login'){$('#glista').innerHTML='<p class="hint">Não deu para carregar a galeria agora. <button type="button" id="gtentar">Tentar de novo</button></p>';msg(erroMsg(e,'Não deu para carregar a galeria.'),'erro')}}}
 function abrirPronto(id){const it=gal&&gal.itens.find(x=>x.id===id);if(!it)return;const q=it.tamanhos[gTam];
   src=null;currentId=null;currentNome='';cols=q.cols;rows=q.rows;pal=q.pal.map(c=>c.slice());grid=Uint8Array.from(q.g,ch=>parseInt(ch,36));
   $('#w').value=cols;outs();$('#fname').textContent=it.nome;lastCrop={w:cols,h:rows*gauge().ratio};
@@ -846,12 +879,12 @@ function abrirPronto(id){const it=gal&&gal.itens.find(x=>x.id===id);if(!it)retur
   $('#note').textContent='Gráfico pronto da galeria: '+it.nome+'. Toque em "Pintar clicando no gráfico" para trocar as cores. Para guardar, toque em "Salvar gráfico".';
   irPara('fazer')}
 $('#gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gGrupo=b.dataset.g;gRender()}});
-$('#glista').addEventListener('click',e=>{const b=e.target.closest('.gitem');if(b)abrirPronto(b.dataset.id)});
+$('#glista').addEventListener('click',e=>{if(e.target.id==='gtentar'){galeria();return}const b=e.target.closest('.gitem');if(b)abrirPronto(b.dataset.id)});
 galeria();
 
 // ===== PDF: gráfico numerado, legenda e receita =====
 function pdfGrafico(){
-  const J=window.jspdf&&window.jspdf.jsPDF;if(!J){msg('Não deu para montar o PDF agora.');return}
+  const J=window.jspdf&&window.jspdf.jsPDF;if(!J){msg('Não deu para montar o PDF agora. Recarregue a página e tente de novo.','erro');return false}
   const doc=new J({unit:'mm',format:'a4'}),PW=210,PH=297,M=12,g=gauge(),z=sizeCm(),nome=(currentNome||$('#fname').textContent||'Gráfico').replace(/\.[a-z0-9]+$/i,'');
   const cm=v=>(Math.round(v*10)/10).toLocaleString('pt-BR'),cnt=counts();
   doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(nome.slice(0,60),M,M+6);
@@ -882,7 +915,8 @@ function pdfGrafico(){
   const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140,140,140);doc.text(nome.slice(0,50)+'  ·  página '+i+' de '+pages,M,PH-6)}
   doc.save((nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim()||'grafico')+'.pdf');
 }
-$('#pdf').addEventListener('click',()=>{if(grid)pdfGrafico()});
+$('#pdf').addEventListener('click',()=>{if(!grid)return;const b=$('#pdf');carregando(b,true,'Montando PDF...');
+  setTimeout(()=>{try{if(pdfGrafico()!==false)msg('PDF pronto. Veja nos seus downloads.','ok')}catch(_){msg('Não deu para montar o PDF. Tente de novo.','erro')}finally{carregando(b,false)}},40)});
 lista();
 const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));

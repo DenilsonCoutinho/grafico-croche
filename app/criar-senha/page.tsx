@@ -27,7 +27,12 @@ export default function CriarSenha() {
     setEnviando(true);
     const { error } = await authClient.resetPassword({ newPassword: senha, token });
     setEnviando(false);
-    if (error) return setErro("Esse link venceu ou já foi usado. Peça um novo em \"Esqueci a senha\".");
+    if (error)
+      return setErro(
+        !error.status
+          ? "Sem conexão com a internet. Confira e tente de novo."
+          : "Esse link venceu ou já foi usado. Peça um novo em \"Esqueci a senha\".",
+      );
     window.location.href = "/entrar?pronto=1";
   }
 
@@ -49,7 +54,7 @@ export default function CriarSenha() {
         <CampoSenha id="s1" autoComplete="new-password" value={senha} onChange={setSenha} />
         <label htmlFor="s2">Repita a senha</label>
         <CampoSenha id="s2" autoComplete="new-password" value={senha2} onChange={setSenha2} />
-        <button className="botao" disabled={enviando || !token}>{enviando ? "Salvando..." : "Salvar senha"}</button>
+        <button className="botao" disabled={enviando || !token} aria-busy={enviando}>{enviando && <span className="gira" aria-hidden="true" />}{enviando ? "Salvando..." : "Salvar senha"}</button>
       </form>
       {erro && <p className="msg erro" role="alert">{erro}</p>}
     </main>
