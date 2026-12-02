@@ -3,6 +3,7 @@ const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 const EXEMPLOS = [
   { src: "/exemplos/coracao-em-chamas.jpg", w: 720, h: 900, titulo: "Quadro de parede", texto: "Um desenho com 4 cores, com borda e um palito para pendurar." },
   { src: "/exemplos/gato-na-lua.jpg", w: 632, h: 900, titulo: "Cena com fundo", texto: "Lua, galho e gatinho em silhueta: poucas cores, muito efeito." },
+  { src: "/exemplos/personagem.jpg", w: 675, h: 900, titulo: "Muitos detalhes", texto: "Olhos, boca e contorno bem marcados. Peça de fã, só para mostrar o nível de detalhe." },
   { src: "/exemplos/casal-fio-vermelho.jpg", w: 675, h: 900, titulo: "Um desenho seu", texto: "Ilustração de pessoas com um fio vermelho atravessando a peça." },
 ];
 
