@@ -71,7 +71,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 button.pri{background:var(--berry);color:#fff}
 #msg{color:var(--muted);font-size:14px}
 .conta{display:flex;gap:16px;align-items:center;justify-content:flex-end;padding:8px max(5vw,16px);background:var(--berryd);color:#fff;font-size:15px}
-.conta a{color:#fff}.conta span{margin-right:auto}
+.conta{flex-wrap:wrap;row-gap:8px}.conta span{margin-right:auto}
+.abas{display:flex;gap:6px;flex-wrap:wrap}
+.abas a{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);min-height:40px;display:inline-flex;align-items:center}
+.abas a[aria-current="page"]{background:#fff;color:var(--berryd);border-color:#fff}
+.tela{min-height:70vh}.lista .hint{grid-column:1/-1}
+.abas a{white-space:nowrap}
+@media(max-width:620px){.conta span{order:0}#sair{order:1}.abas{order:2;width:100%;flex-wrap:nowrap}.abas a{flex:1;justify-content:center;padding:8px 6px;font-size:14px}}
 .lnk2{min-height:32px;padding:0 10px;border:1.5px solid #fff;background:none;color:#fff;font-size:14px}
 .svbox{background:var(--soft);border-radius:14px;padding:12px}.svbox label{font-weight:600}
 .svrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.svrow input{flex:1 1 200px;min-height:44px;font:16px Inter,sans-serif;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
@@ -114,13 +120,13 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 </style>
 </head>
 <body>
-<nav class="conta"><span id="ola"></span><a href="#galeria">Galeria</a><a href="#meus">Meus gráficos</a><button type="button" id="sair" class="lnk2">Sair</button></nav>
-<header class="band top"><div class="in">
+<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="sair" class="lnk2">Sair</button></nav>
+<header class="band top" data-view="fazer"><div class="in">
   <h1>Foto em gráfico de crochê</h1>
   <p>Suba uma imagem e escolha quantos pontos de largura e quantas cores. Cada quadradinho vira um ponto, com a receita carreira por carreira.</p>
 </div></header>
 
-<main class="band" id="tool">
+<main class="band" id="tool" data-view="fazer">
  <div class="tool">
   <aside class="panel" aria-label="Ajustes">
     <span class="step">1. Escolha a foto</span>
@@ -177,21 +183,21 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
  </div>
 </main>
 
-<section class="band meus" id="galeria"><div class="mwrap">
+<section class="band meus tela" id="galeria" data-view="galeria" hidden><div class="mwrap">
   <h2>Galeria de gráficos prontos</h2>
-  <p class="hint">Escolha um desenho e toque nele: o gráfico abre aqui em cima, com a receita carreira por carreira. Dá para mudar as cores com o pincel, salvar e baixar o PDF.</p>
+  <p class="hint">Escolha um desenho e toque nele: o gráfico abre na tela "Fazer gráfico", com a receita carreira por carreira. Dá para mudar as cores com o pincel, salvar e baixar o PDF.</p>
   <div class="gtop"><div class="chips" id="gtabs" role="tablist" aria-label="Grupos de desenhos"></div>
     <div class="gsize" role="group" aria-label="Tamanho"><span class="q">Tamanho</span><button type="button" data-t="p" aria-pressed="true">Pequeno</button><button type="button" data-t="m" aria-pressed="false">Médio</button></div></div>
   <div id="glista" class="lista galeria"><p class="hint">Carregando...</p></div>
 </div></section>
 
-<section class="band meus" id="meus"><div class="mwrap">
+<section class="band meus tela" id="meus" data-view="meus" hidden><div class="mwrap">
   <h2>Meus gráficos</h2>
   <p class="hint">Os gráficos que você salvar ficam aqui, no celular e no computador. O progresso das carreiras vai junto.</p>
   <div id="lista" class="lista"><p class="hint">Carregando...</p></div>
 </div></section>
 
-<section class="band low"><div class="cols">
+<section class="band low" data-view="fazer"><div class="cols">
   <div>
     <h2>Cores e pincel</h2>
     <p class="hint">Escolha uma cor para pintar no gráfico (ligue "Pintar clicando"). O quadradinho à direita troca o tom.</p>
@@ -804,7 +810,7 @@ async function abrir(id){try{const g=await api('/api/graficos/'+id),d=g.dados;
     $('#fname').textContent=g.nome;lastCrop={w:cols,h:rows*gauge().ratio};
     done=new Set((d.done||[]).filter(k=>k>=1&&k<=rows));undo=[];brush=0;renderAll();showSize();toNext();markCurrent();
     $('#note').textContent='Gráfico salvo aberto. Você pode pintar e marcar carreiras. Para mudar o tamanho, suba a foto de novo.';
-    $('#tool').scrollIntoView({behavior:'smooth'})}catch(e){if(e.message!=='login')msg('Não deu para abrir esse gráfico.')}}
+    irPara('fazer')}catch(e){if(e.message!=='login')msg('Não deu para abrir esse gráfico.')}}
 $('#lista').addEventListener('click',async e=>{const ab=e.target.closest('[data-ab]'),del=e.target.closest('[data-del]');
   if(ab)abrir(ab.dataset.ab);
   if(del){if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='Toque de novo';setTimeout(()=>{del.dataset.ok='';del.textContent='Apagar'},3000);return}
@@ -817,6 +823,16 @@ $('#sair').addEventListener('click',async()=>{try{await fetch('/api/auth/sign-ou
 if(window.__USUARIA__)$('#ola').textContent='Olá, '+window.__USUARIA__.split(' ')[0]+'!';
 // salvar também as edições com o pincel
 cv.addEventListener('pointerup',()=>{if(currentId)saveLater()});
+
+// ===== Telas: Fazer gráfico, Galeria, Meus gráficos =====
+const TELAS=['fazer','galeria','meus'];
+function mostrar(v){if(!TELAS.includes(v))v='fazer';
+  document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==v});
+  document.querySelectorAll('[data-aba]').forEach(a=>{if(a.dataset.aba===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='fazer'&&grid)renderAll();if(v==='meus')lista();window.scrollTo(0,0)}
+function irPara(v){if(location.hash!=='#'+v)location.hash=v;else mostrar(v)}
+window.addEventListener('hashchange',()=>mostrar(location.hash.slice(1)));
+mostrar(location.hash.slice(1));
 
 // ===== Galeria: gráficos prontos =====
 let gal=null,gGrupo='amor',gTam='p';
@@ -834,7 +850,7 @@ function abrirPronto(id){const it=gal&&gal.itens.find(x=>x.id===id);if(!it)retur
   $('#w').value=cols;outs();$('#fname').textContent=it.nome+(gTam==='p'?' (pequeno)':' (médio)');lastCrop={w:cols,h:rows*gauge().ratio};
   loadDone();undo=[];brush=0;renderAll();showSize();toNext();markCurrent();$('#mgbox').hidden=true;
   $('#note').textContent='Gráfico pronto da galeria: '+it.nome+'. Toque em "Pintar clicando no gráfico" para trocar as cores. Para guardar, toque em "Salvar gráfico".';
-  $('#tool').scrollIntoView({behavior:'smooth'})}
+  irPara('fazer')}
 $('#gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gGrupo=b.dataset.g;gRender()}});
 document.querySelector('.gsize').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){gTam=b.dataset.t;gRender()}});
 $('#glista').addEventListener('click',e=>{const b=e.target.closest('.gitem');if(b)abrirPronto(b.dataset.id)});
