@@ -189,7 +189,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
     <div class="gwrap"><div id="wrap" class="wrap"><canvas id="cv" aria-label="Gráfico de crochê gerado"></canvas></div><div id="montando" class="montando" hidden><span class="gira" aria-hidden="true"></span>Montando o gráfico...</div></div>
     <div class="acts">
       <button id="un">Desfazer</button>
-      <button id="rs">Recalcular da foto</button>
+      <button id="rs" hidden title="Tira todas as pinturas feitas com o pincel">Tirar minhas pinturas</button>
       <button id="sv" class="pri">Salvar gráfico</button>
       <button id="pdf" class="pri">Baixar PDF</button>
     </div>
@@ -703,7 +703,7 @@ function renderRows(){
   $('#progb').style.width=(done.size/rows*100)+'%';
   $('#ins').innerHTML=instr().map(o=>'<li class="'+(done.has(o.k)?'done':o.k===nx?'next':'')+'" id="row-'+o.k+'"><label class="k"><input type="checkbox" data-k="'+o.k+'"'+(done.has(o.k)?' checked':'')+' aria-label="Carreira '+o.k+' feita"><span>Carr. '+o.k+' '+o.dir+'</span></label><span class="rs">'+o.runs.map(([v,m])=>'<span class="chip" style="background:'+hex(pal[v])+';color:'+tx(pal[v])+'">'+m+' '+LET[v]+'</span>').join('')+'</span></li>').join('');
 }
-function renderAll(){drawGrid();renderSide()}
+function renderAll(){updRs();drawGrid();renderSide()}
 
 function cellAt(e){
   const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/geo.cw),r=Math.floor((e.clientY-b.top-geo.MT)/geo.ch);
@@ -712,7 +712,7 @@ function cellAt(e){
 function paint(i){if(grid[i]!==brush){grid[i]=brush;drawGrid()}}
 cv.addEventListener('pointerdown',e=>{
   if(!$('#ed').checked||!grid)return;const i=cellAt(e);if(i<0)return;
-  e.preventDefault();undo.push(grid.slice());if(undo.length>50)undo.shift();painting=true;
+  e.preventDefault();undo.push(grid.slice());if(undo.length>50)undo.shift();painting=true;updRs();
   try{cv.setPointerCapture(e.pointerId)}catch(_){}paint(i);
 });
 cv.addEventListener('pointermove',e=>{if(painting){const i=cellAt(e);if(i>=0)paint(i)}});
@@ -722,7 +722,10 @@ cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
 function doUndo(){if(undo.length){grid=undo.pop();renderAll()}}
 $('#un').addEventListener('click',doUndo);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}});
-$('#rs').addEventListener('click',build);
+function updRs(){$('#rs').hidden=!(src&&undo.length)}
+$('#rs').addEventListener('click',()=>{const b=$('#rs');if(!src)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='Tirar minhas pinturas'},3000);return}
+  b.dataset.ok='';b.textContent='Tirar minhas pinturas';build();updRs();if(currentId)saveLater();msg('Pinturas tiradas. O gráfico voltou a ser o da foto.','ok')});
 
 $('#leg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;brush=+b.dataset.i;renderSide();if(!$('#ed').checked){$('#ed').checked=true;setEdit()}msg('Pincel: cor '+LET[brush]+'. Clique ou arraste no gráfico.')});
 $('#leg').addEventListener('input',e=>{if(e.target.type!=='color')return;const i=+e.target.dataset.i;pal[i]=unhex(e.target.value);drawGrid();const sw=e.target.parentNode.querySelector('.sw');sw.style.background=e.target.value;sw.style.color=tx(pal[i])});
