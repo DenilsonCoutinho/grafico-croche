@@ -9,6 +9,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: process.env.NEXT_PUBLIC_APP_NAME || "Gráfico de Crochê",
   description: "Transforme qualquer foto ou desenho num gráfico de crochê pronto para fazer.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
