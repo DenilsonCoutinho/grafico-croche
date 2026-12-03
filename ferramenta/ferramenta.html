@@ -615,7 +615,7 @@ let freshImg=false,subjDet=null,manual=null,lastCrop=null,done=new Set(),drawing
 // carreiras feitas: guardadas por foto + tamanho do gráfico
 const doneKey=()=>'gc-done|'+($('#fname').textContent||'')+'|'+cols+'x'+rows;
 function loadDone(){done=new Set();try{const v=JSON.parse(localStorage.getItem(doneKey())||'[]');v.forEach(k=>{if(k>=1&&k<=rows)done.add(k)})}catch(_){}}
-function saveDone(){try{localStorage.setItem(doneKey(),JSON.stringify([...done]))}catch(_){}if(currentId)saveLater()}
+function saveDone(){try{localStorage.setItem(doneKey(),JSON.stringify([...done]))}catch(_){}if(currentId)saveLater();rascunho()}
 function toNext(){const ol=$('#ins'),el=document.getElementById('row-'+nextRow());if(el)ol.scrollTop=Math.max(0,el.offsetTop-ol.clientHeight/3)}
 function nextRow(){for(let k=1;k<=rows;k++)if(!done.has(k))return k;return 0}
 // medida da linha (pontos e carreiras em 10 cm) -> proporção do ponto e medidas em cm
@@ -704,7 +704,7 @@ function renderRows(){
   $('#progb').style.width=(done.size/rows*100)+'%';
   $('#ins').innerHTML=instr().map(o=>'<li class="'+(done.has(o.k)?'done':o.k===nx?'next':'')+'" id="row-'+o.k+'"><label class="k"><input type="checkbox" data-k="'+o.k+'"'+(done.has(o.k)?' checked':'')+' aria-label="Carreira '+o.k+' feita"><span>Carr. '+o.k+' '+o.dir+'</span></label><span class="rs">'+o.runs.map(([v,m])=>'<span class="chip" style="background:'+hex(pal[v])+';color:'+tx(pal[v])+'">'+m+' '+LET[v]+'</span>').join('')+'</span></li>').join('');
 }
-function renderAll(){updRs();drawGrid();renderSide()}
+function renderAll(){updRs();drawGrid();renderSide();rascunho()}
 
 function cellAt(e){
   const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/geo.cw),r=Math.floor((e.clientY-b.top-geo.MT)/geo.ch);
@@ -743,7 +743,7 @@ function openFile(f){
   if(!f)return;
   if(!f.type.startsWith('image/')){msg('Escolha um arquivo de imagem (JPG, PNG ou WebP).','erro');return}
   const u=URL.createObjectURL(f),im=new Image();montando(true);
-  im.onload=()=>{$('#fname').textContent=f.name;setTimeout(()=>{try{loadSource(im)}catch(_){msg('Não deu para montar o gráfico com essa foto. Tente outra.','erro')}finally{montando(false);URL.revokeObjectURL(u)}},30)};
+  im.onload=()=>{$('#fname').textContent=f.name;setTimeout(()=>{try{origem='foto';loadSource(im)}catch(_){msg('Não deu para montar o gráfico com essa foto. Tente outra.','erro')}finally{montando(false);URL.revokeObjectURL(u)}},30)};
   im.onerror=()=>{montando(false);msg('Não consegui abrir essa imagem. Fotos HEIC do iPhone precisam virar JPG antes.','erro');URL.revokeObjectURL(u)};
   im.src=u;
 }
@@ -812,6 +812,13 @@ try{const v=localStorage.getItem('gc-mg');setMg(v!==null?+v:1)}catch(_){setMg(1)
 
 // ===== Conta: salvar, abrir e apagar gráficos =====
 let currentId=null,currentNome='',saveT=0;
+const RK='dc-rascunho-'+String(window.__USUARIA__||'').replace(/[^\w]+/g,'').slice(0,40);
+let rascT=0,restaurando=false,origem='demo';
+function rascunho(){if(restaurando||origem==='demo'||!grid)return;clearTimeout(rascT);rascT=setTimeout(()=>{
+  const r={v:1,origem,foto:(origem==='foto'&&src)?$('#thumb').src:null,fname:$('#fname').textContent,
+    ctl:{w:$('#w').value,k:$('#k').value,cl:$('#cl').value,fr:$('#fr').value,mg:$('#mg').value,hook:$('#hook').value},manual,
+    cols,rows,pal,grid:b64(grid),done:[...done],currentId,currentNome};
+  try{localStorage.setItem(RK,JSON.stringify(r))}catch(_){}},400)}
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function dadosAtuais(){return{v:1,cols,rows,pal,grid:b64(grid),done:[...done],agulha:$('#hook').value,foto:$('#fname').textContent}}
@@ -833,7 +840,7 @@ async function lista(){if(!$('#lista .gcard'))$('#lista').innerHTML='<p class="h
   $('#lista').innerHTML=it.length?it.map(g=>'<div class="gcard" data-id="'+escH(g.id)+'">'+(g.miniatura&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(g.miniatura)?'<img alt="" src="'+g.miniatura+'">':'')+
     '<b>'+escH(g.nome)+'</b><small>'+escH(new Date(g.atualizado_em).toLocaleDateString('pt-BR'))+'</small><div class="gb"><button type="button" data-ab="'+escH(g.id)+'">Abrir</button><button type="button" data-del="'+escH(g.id)+'">Apagar</button></div></div>').join('')
     :'<p class="hint">Você ainda não salvou nenhum gráfico. Monte um gráfico e toque em "Salvar gráfico".</p>';markCurrent()}catch(e){if(e.message!=='login'){$('#lista').innerHTML='<p class="hint">Não deu para carregar seus gráficos agora. <button type="button" id="tentar">Tentar de novo</button></p>';msg(erroMsg(e,'Não deu para carregar seus gráficos.'),'erro')}}}
-async function abrir(id,btn){carregando(btn,true,'Abrindo...');try{const g=await api('/api/graficos/'+id),d=g.dados;carregando(btn,false);
+async function abrir(id,btn){carregando(btn,true,'Abrindo...');try{const g=await api('/api/graficos/'+id),d=g.dados;carregando(btn,false);origem='salvo';
     src=null;currentId=g.id;currentNome=g.nome;cols=d.cols;rows=d.rows;pal=d.pal;grid=unb64(d.grid);
     if(d.agulha&&HOOKS[d.agulha])$('#hook').value=d.agulha;$('#w').value=cols;outs();
     $('#fname').textContent=g.nome;lastCrop={w:cols,h:rows*gauge().ratio};
@@ -850,7 +857,7 @@ $('#sv').addEventListener('click',()=>{if(!grid)return;if(currentId){salvar(curr
   $('#svbox').hidden=false;$('#svname').value=($('#fname').textContent||'').replace(/\.[a-z0-9]+$/i,'').slice(0,80);$('#svname').focus()});
 $('#svcancel').addEventListener('click',()=>{$('#svbox').hidden=true});
 $('#svbox').addEventListener('submit',e=>{e.preventDefault();const n=$('#svname').value.trim()||'Meu gráfico';salvar(n,$('#svbox [type=submit]'))});
-$('#sair').addEventListener('click',async()=>{carregando($('#sair'),true,'Saindo...');try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'content-type':'application/json'},body:'{}',credentials:'same-origin'})}catch(_){}location.href='/entrar'});
+$('#sair').addEventListener('click',async()=>{carregando($('#sair'),true,'Saindo...');try{localStorage.removeItem(RK)}catch(_){}try{await fetch('/api/auth/sign-out',{method:'POST',headers:{'content-type':'application/json'},body:'{}',credentials:'same-origin'})}catch(_){}location.href='/entrar'});
 if(window.__USUARIA__)$('#ola').textContent='Olá, '+window.__USUARIA__.split(' ')[0]+'!';
 // salvar também as edições com o pincel
 cv.addEventListener('pointerup',()=>{if(currentId)saveLater()});
@@ -876,7 +883,7 @@ function gRender(){if(!gal)return;
     b.append(gMini(q));const t=document.createElement('b');t.textContent=it.nome;const sm=document.createElement('small');sm.textContent=q.cols+' × '+q.rows+' pontos';b.append(t,sm);box.append(b)})}
 async function galeria(){$('#glista').innerHTML='<p class="hint carregando"><span class="gira" aria-hidden="true"></span>Carregando a galeria...</p>';
   try{gal=await api('/api/galeria');gRender()}catch(e){if(e.message!=='login'){$('#glista').innerHTML='<p class="hint">Não deu para carregar a galeria agora. <button type="button" id="gtentar">Tentar de novo</button></p>';msg(erroMsg(e,'Não deu para carregar a galeria.'),'erro')}}}
-function abrirPronto(id){const it=gal&&gal.itens.find(x=>x.id===id);if(!it)return;const q=it.tamanhos[gTam];
+function abrirPronto(id){const it=gal&&gal.itens.find(x=>x.id===id);if(!it)return;origem='galeria';const q=it.tamanhos[gTam];
   src=null;currentId=null;currentNome='';cols=q.cols;rows=q.rows;pal=q.pal.map(c=>c.slice());grid=Uint8Array.from(q.g,ch=>parseInt(ch,36));
   $('#w').value=cols;outs();$('#fname').textContent=it.nome;lastCrop={w:cols,h:rows*gauge().ratio};
   loadDone();undo=[];brush=0;renderAll();showSize();toNext();markCurrent();$('#mgbox').hidden=true;
@@ -926,7 +933,21 @@ const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
 const ro=new ResizeObserver(()=>drawGrid());ro.observe(wrap);
 $('#ed').checked=matchMedia('(pointer:fine)').matches;setEdit();outs();
-loadSource(demoImage());
+// ===== Rascunho: o que a pessoa estava fazendo continua lá depois de atualizar a página =====
+function restaurar(){let r=null;try{r=JSON.parse(localStorage.getItem(RK)||'null')}catch(_){}
+  if(!r||r.v!==1||!r.grid)return false;
+  const aplica=()=>{cols=r.cols;rows=r.rows;pal=r.pal;grid=unb64(r.grid);done=new Set((r.done||[]).filter(k=>k>=1&&k<=rows));
+    currentId=r.currentId||null;currentNome=r.currentNome||'';undo=[];brush=0;$('#fname').textContent=r.fname||'';renderAll();showSize();toNext();markCurrent()};
+  const c=r.ctl||{};if(c.hook&&HOOKS[c.hook])$('#hook').value=c.hook;
+  if(r.origem==='foto'&&r.foto){const im=new Image();montando(true);
+    im.onload=()=>{restaurando=true;try{if(c.fr)$('#fr').value=c.fr;loadSource(im);
+      if(c.w)$('#w').value=c.w;if(c.k)$('#k').value=c.k;if(c.cl!=null)$('#cl').value=c.cl;if(c.mg!=null)setMg(+c.mg);outs();manual=r.manual||null;build();
+      if(cols===r.cols&&rows===r.rows)aplica();else $('#fname').textContent=r.fname||''}
+      catch(_){}finally{restaurando=false;origem='foto';montando(false);rascunho()}};
+    im.onerror=()=>{montando(false);loadSource(demoImage())};im.src=r.foto;return true}
+  restaurando=true;try{src=null;origem=r.origem||'salvo';$('#w').value=r.cols;outs();lastCrop={w:r.cols,h:r.rows*gauge().ratio};aplica();$('#mgbox').hidden=true}
+  finally{restaurando=false}return true}
+if(!restaurar())loadSource(demoImage());
 }
 </script>
 </body>
