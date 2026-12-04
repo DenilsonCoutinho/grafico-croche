@@ -1,3 +1,4 @@
+import { Rastreio } from "./rastreio";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -33,6 +34,7 @@ const PERGUNTAS = [
 export default function Inicio() {
   return (
     <main className="inicio">
+      <Rastreio />
       <header className="topo">
         <div className="wrap">
           <h1>Sua foto vira gráfico de crochê</h1>
