@@ -12,13 +12,13 @@ const EXEMPLOS = [
   { src: "/exemplos/casal-fio-vermelho.jpg", w: 675, h: 900, titulo: "Um desenho seu", texto: "Ilustração de pessoas com um fio vermelho atravessando a peça." },
 ];
 
-const IDEIAS = ["Foto do pet", "Nome da criança", "Logo da sua loja", "Almofada", "Tapete", "Bolsa", "Chaveiro", "Quadro de parede", "Capa de caderno", "Lembrancinha"];
+const IDEIAS = ["Foto do netinho", "Foto da família", "Casal (bodas)", "Mãe e filha", "Os pais ou avós", "Nome do neto", "Manta para o bebê", "Pet da família", "Casa da família", "Frase de fé", "Flor preferida", "Presente de Natal", "Almofada", "Tapete", "Quadro de parede", "Bolsa", "Lembrancinha", "Logo da sua loja"];
 
 const VEM = [
   ["Qualquer foto ou desenho", "Envie a imagem e escolha quantas cores quer. O app simplifica e deixa o desenho nítido."],
   ["Tamanho em centímetros", "Diga a largura da peça e a agulha (2 a 4 mm). O app calcula os pontos e as carreiras."],
   ["Receita carreira por carreira", "Quantos pontos de cada cor, em ordem, e você marca cada carreira terminada."],
-  ["Galeria de gráficos prontos", "62 desenhos para começar: bichinhos, flores, comidas, letras e números."],
+  ["Galeria de gráficos prontos", "Desenhos prontos para começar: corações, bichinhos, natureza, e o alfabeto e os números."],
   ["Salva e imprime", "Seus gráficos ficam guardados na sua conta e saem em PDF para imprimir."],
   ["No celular ou no computador", "Entre com seu e-mail e senha de onde estiver."],
 ];
@@ -60,6 +60,11 @@ export default function Inicio() {
             ))}
           </div>
           <p className="arraste" aria-hidden="true">Arraste para o lado para ver mais →</p>
+          <div className="presente">
+            <b>Um presente que ninguém mais tem</b>
+            <span>A foto do netinho numa manta, os avós num quadro, o casal no dia do casamento. Feito pelas suas mãos.</span>
+          </div>
+          <p className="ideias-t">Mais ideias:</p>
           <ul className="ideias" aria-label="Mais ideias">
             {IDEIAS.map((i) => <li key={i}>{i}</li>)}
           </ul>
@@ -70,7 +75,7 @@ export default function Inicio() {
         <div className="wrap">
           <h2>Como funciona</h2>
           <div className="passos">
-            <div className="passo"><b>1. Escolha a foto</b>Foto do seu pet, um desenho, um coração, um logo.</div>
+            <div className="passo"><b>1. Escolha a foto</b>Foto do netinho, da família, do seu pet ou um desenho.</div>
             <div className="passo"><b>2. Diga o tamanho</b>Largura em cm e a agulha. O app calcula os pontos para linha de amigurumi.</div>
             <div className="passo"><b>3. Crochete</b>Siga a receita, marque as carreiras feitas e baixe o PDF para imprimir.</div>
           </div>
