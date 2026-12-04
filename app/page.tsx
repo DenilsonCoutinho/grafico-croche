@@ -13,8 +13,6 @@ const EXEMPLOS = [
   { src: "/exemplos/casal-fio-vermelho.jpg", w: 675, h: 900, titulo: "Um desenho seu", texto: "Ilustração de pessoas com um fio vermelho atravessando a peça." },
 ];
 
-const IDEIAS = ["Foto do netinho", "Foto da família", "Casal (bodas)", "Mãe e filha", "Os pais ou avós", "Nome do neto", "Manta para o bebê", "Pet da família", "Casa da família", "Frase de fé", "Flor preferida", "Presente de Natal", "Almofada", "Tapete", "Quadro de parede", "Bolsa", "Lembrancinha", "Logo da sua loja"];
-
 const VEM = [
   ["Qualquer foto ou desenho", "Envie a imagem e escolha quantas cores quer. O app simplifica e deixa o desenho nítido."],
   ["Tamanho em centímetros", "Diga a largura da peça e a agulha (2 a 4 mm). O app calcula os pontos e as carreiras."],
@@ -65,9 +63,6 @@ export default function Inicio() {
             <b>Um presente que ninguém mais tem</b>
             <span>A foto do netinho numa manta, os avós num quadro, o casal no dia do casamento. Feito pelas suas mãos.</span>
           </div>
-          <ul className="ideias" aria-label="Mais ideias">
-            {IDEIAS.map((i) => <li key={i}>{i}</li>)}
-          </ul>
         </div>
       </section>
 
