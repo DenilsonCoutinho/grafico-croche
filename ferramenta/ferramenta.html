@@ -141,10 +141,21 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 .chip{font:600 13px/1 Inter,sans-serif;padding:6px 7px;border-radius:7px;white-space:nowrap;border:1px solid rgba(0,0,0,.15)}
 @media(max-width:860px){.tool,.cols{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
 @media(prefers-reduced-motion:no-preference){.wrap canvas{animation:in .35s ease-out}@keyframes in{from{opacity:.4}}}
+/* ===== Tour: passo a passo ===== */
+.tour-luz{position:absolute;z-index:60;border-radius:14px;box-shadow:0 0 0 3px #fff,0 0 0 200vmax rgba(26,12,30,.62);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.tour-bal{position:absolute;z-index:61;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:16px;padding:16px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:15.5px;line-height:1.45}
+.tour-bal h3{margin:0 0 6px;font-size:18px;color:var(--berryd)}.tour-bal p{margin:0}
+.tour-bal .tn{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.tour-bal .tb{display:flex;gap:8px;align-items:center;margin-top:14px}.tour-bal .tb .esp{flex:1}
+.tour-bal .tb button{min-height:42px;padding:0 14px;border-radius:12px;font:600 15px/1 inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tour-bal .tb .tprox{background:var(--berry);border-color:var(--berry);color:#fff}
+.tour-bal .tb .tpular{border:0;background:none;color:var(--muted);text-decoration:underline;padding:0 4px}
+.tour-tampa{position:fixed;inset:0;z-index:59}
+#comousar{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:6px 12px;font:600 14px/1 inherit;cursor:pointer;min-height:0}
 </style>
 </head>
 <body>
-<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="sair" class="lnk2">Sair</button></nav>
+<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="comousar">Como usar</button><button type="button" id="sair" class="lnk2">Sair</button></nav>
 <header class="band top" data-view="fazer"><div class="in">
   <h1>Foto em gráfico de crochê</h1>
   <p>Suba uma imagem e escolha quantos pontos de largura e quantas cores. Cada quadradinho vira um ponto, com a receita carreira por carreira.</p>
@@ -954,6 +965,50 @@ function restaurar(){let r=null;try{r=JSON.parse(localStorage.getItem(RK)||'null
   restaurando=true;try{src=null;origem=r.origem||'salvo';$('#w').value=r.cols;outs();lastCrop={w:r.cols,h:r.rows*gauge().ratio};aplica();$('#mgbox').hidden=true}
   finally{restaurando=false}return true}
 if(!restaurar())loadSource(demoImage());
+// ===== Tour: passo a passo do app =====
+const TOUR=[
+ {el:'#drop',t:'1. Escolha a foto',p:'Toque aqui e escolha a foto do seu bichinho, de uma pessoa ou um desenho. Pode ser do celular. Já vem uma foto de exemplo para você testar.'},
+ {el:'#partbox',t:'2. Qual parte da foto?',p:'O app pega só o principal da foto. Se quiser só o rosto, por exemplo, é só arrastar o dedo em cima da foto.'},
+ {el:'.size',t:'3. Tamanho e agulha',p:'Diga o tamanho que a peça vai ter (em cm) e qual agulha você usa. O app calcula quantos pontos o gráfico precisa ter.'},
+ {el:'#k',up:'.f',t:'4. Quantas cores',p:'Escolha quantas cores de linha você quer usar. Menos cores deixam o trabalho mais fácil.'},
+ {el:'#cl',up:'.f',t:'5. Pontinhos soltos',p:'Tira aqueles pontinhos sozinhos de uma cor no meio da outra, que dão trabalho para fazer.'},
+ {el:'.gwrap',t:'6. Seu gráfico',p:'Aqui aparece o gráfico. Cada quadradinho é um ponto. Use o + e o − para dar zoom.'},
+ {el:'#leg',t:'7. Cores e pincel',p:'Aqui estão as cores e quantos pontos de cada uma. Ligue "Pintar clicando no gráfico", escolha uma cor e toque nos quadradinhos para corrigir o que quiser.'},
+ {el:'#ins',up:'div',t:'8. Carreira por carreira',p:'A receita pronta: quantos pontos de cada cor em cada carreira. Marque cada carreira que terminar e o app guarda onde você parou.'},
+ {el:'.acts',t:'9. Salvar e baixar',p:'Toque em "Salvar gráfico" para guardar no app. "Baixar PDF" gera o gráfico com a receita para imprimir ou ver no celular.'},
+ {el:'[data-aba="galeria"]',t:'10. Galeria',p:'Aqui tem desenhos prontos: corações, bichinhos, natureza, letras e números. É só tocar e começar.'},
+ {el:'[data-aba="meus"]',t:'11. Meus gráficos',p:'Todos os gráficos que você salvou ficam aqui, para abrir quando quiser.'},
+ {el:'#comousar',t:'Pronto!',p:'Se esquecer de algo, toque em "Como usar" para ver este passo a passo de novo. Bom crochê!'}];
+const TK='dc-tour-visto';let tI=-1,tLuz=null,tBal=null,tTampa=null,tPassos=[];
+function tAlvo(d){let e=document.querySelector(d.el);if(e&&d.up)e=e.closest(d.up)||e;return e}
+function tVisivel(e){return e&&e.getClientRects().length>0}
+function tourAbrir(){if(tI>=0)return;mostrar('fazer');if(location.hash&&location.hash!=='#fazer')history.replaceState(null,'','#fazer');
+  tPassos=TOUR.filter(d=>tVisivel(tAlvo(d)));if(!tPassos.length)return;
+  tTampa=document.createElement('div');tTampa.className='tour-tampa';
+  tLuz=document.createElement('div');tLuz.className='tour-luz';
+  tBal=document.createElement('div');tBal.className='tour-bal';tBal.setAttribute('role','dialog');tBal.setAttribute('aria-modal','true');tBal.setAttribute('aria-labelledby','tour-t');tBal.tabIndex=-1;
+  document.body.append(tTampa,tLuz,tBal);tPasso(0);addEventListener('resize',tPos);document.addEventListener('keydown',tTecla)}
+function tourFechar(){if(tI<0)return;try{localStorage.setItem(TK,'1')}catch(_){}
+  [tTampa,tLuz,tBal].forEach(x=>x&&x.remove());tI=-1;removeEventListener('resize',tPos);document.removeEventListener('keydown',tTecla);$('#comousar').focus({preventScroll:true})}
+function tTecla(e){if(e.key==='Escape')tourFechar();else if(e.key==='ArrowRight')tPasso(tI+1);else if(e.key==='ArrowLeft'&&tI>0)tPasso(tI-1)}
+function tPasso(i){if(i>=tPassos.length){tourFechar();return}tI=i;const d=tPassos[i],n=tPassos.length,ult=i===n-1;
+  tBal.innerHTML='<span class="tn">Passo '+(i+1)+' de '+n+'</span><h3 id="tour-t"></h3><p></p><div class="tb">'+(ult?'':'<button type="button" class="tpular">Pular</button>')+'<span class="esp"></span>'+(i?'<button type="button" class="tvolta">Voltar</button>':'')+'<button type="button" class="tprox">'+(ult?'Começar':'Próximo')+'</button></div>';
+  tBal.querySelector('h3').textContent=d.t;tBal.querySelector('p').textContent=d.p;
+  tBal.querySelector('.tprox').onclick=()=>tPasso(tI+1);const v=tBal.querySelector('.tvolta');if(v)v.onclick=()=>tPasso(tI-1);const pu=tBal.querySelector('.tpular');if(pu)pu.onclick=tourFechar;
+  const e=tAlvo(d),r=e.getBoundingClientRect(),fixo=getComputedStyle(e.closest('nav')||e).position==='sticky';
+  if(r.top<70||r.bottom>innerHeight-200)e.scrollIntoView({block:r.height>innerHeight*.5?'start':'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  tPos();setTimeout(tPos,420);tBal.querySelector('.tprox').focus({preventScroll:true})}
+function tPos(){if(tI<0)return;const e=tAlvo(tPassos[tI]);if(!e)return;const r=e.getBoundingClientRect(),m=6,sx=scrollX,sy=scrollY;
+  const top=r.top+sy-m,h=Math.min(r.height+2*m,innerHeight*.6);
+  Object.assign(tLuz.style,{top:top+'px',left:(r.left+sx-m)+'px',width:(r.width+2*m)+'px',height:h+'px'});
+  const bw=tBal.offsetWidth,bh=tBal.offsetHeight,vis=Math.min(r.bottom,r.top+h-2*m);
+  let y=vis+m+10;if(y+bh>innerHeight-8&&r.top-m-10-bh>8)y=r.top-m-10-bh;if(y+bh>innerHeight-8)y=innerHeight-bh-8;if(y<8)y=8;
+  let x=r.left+r.width/2-bw/2;x=Math.max(12,Math.min(x,innerWidth-bw-12));
+  Object.assign(tBal.style,{top:(y+sy)+'px',left:(x+sx)+'px'})}
+addEventListener('scroll',()=>{if(tI>=0)tPos()},{passive:true});
+$('#comousar').addEventListener('click',tourAbrir);
+let tourVisto=false;try{tourVisto=!!localStorage.getItem(TK)}catch(_){tourVisto=true}
+if(!tourVisto)setTimeout(()=>{if(!location.hash||location.hash==='#fazer')tourAbrir()},900);
 }
 </script>
 </body>
