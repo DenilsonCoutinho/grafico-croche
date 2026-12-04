@@ -2,6 +2,7 @@ import { Rastreio } from "./rastreio";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
+  { src: "/exemplos/foto-do-netinho.jpg", w: 720, h: 900, titulo: "Foto do netinho ou da netinha", texto: "Aquele sorriso do bebê virando tapete ou quadro, com os tons da pele, do cabelo e da roupa. Imagem ilustrativa." },
   { src: "/exemplos/cachorro-deitado.jpg", w: 676, h: 900, titulo: "Retrato do seu pet", texto: "Uma foto do cachorro vira quadro, com orelhas, focinho e patinhas." },
   { src: "/exemplos/cachorro-com-nome.jpg", w: 640, h: 853, titulo: "Pet com o nome", texto: "O retrato e o nome do bichinho embaixo, com um coração." },
   { src: "/exemplos/salsicha-na-sala.jpg", w: 600, h: 750, titulo: "Quadro para a sala", texto: "Tons de marrom e caramelo para um retrato com sombra e brilho no olhar." },
@@ -64,7 +65,6 @@ export default function Inicio() {
             <b>Um presente que ninguém mais tem</b>
             <span>A foto do netinho numa manta, os avós num quadro, o casal no dia do casamento. Feito pelas suas mãos.</span>
           </div>
-          <p className="ideias-t">Mais ideias:</p>
           <ul className="ideias" aria-label="Mais ideias">
             {IDEIAS.map((i) => <li key={i}>{i}</li>)}
           </ul>
