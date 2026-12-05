@@ -152,24 +152,50 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 .tour-bal .tb .tpular{border:0;background:none;color:var(--muted);text-decoration:underline;padding:0 4px}
 .tour-tampa{position:fixed;inset:0;z-index:59}
 #comousar{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:6px 12px;font:600 14px/1 inherit;cursor:pointer;min-height:0}
-/* ===== Vídeo tutorial e boas-vindas ===== */
-.vmodal{position:fixed;inset:0;z-index:70;background:rgba(26,12,30,.72);display:grid;place-items:center;padding:16px}
+/* ===== Aprenda a usar: cartão do vídeo e player ===== */
+.aula{margin-top:clamp(16px,2.4vw,24px);max-width:900px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:center;background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(14px,2vw,20px);box-shadow:0 14px 34px rgba(60,10,35,.22)}
+.aula[hidden]{display:none}
+.aula-capa{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:12px;cursor:pointer;background:#2a1830;outline:2px dashed var(--berry);outline-offset:5px;margin:7px;width:calc(100% - 14px);overflow:hidden}
+.aula-capa img{width:100%;height:100%;object-fit:cover;display:block}
+.aula-play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--berry);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(255,255,255,.9),0 8px 20px rgba(0,0,0,.35);transition:transform .15s ease-out}
+.aula-play svg{margin-left:4px}
+.aula-capa:hover .aula-play,.aula-capa:focus-visible .aula-play{transform:scale(1.08)}
+.aula-capa:focus-visible{outline-style:solid;outline-width:3px}
+.aula-txt h2{margin:0 0 6px;font:600 clamp(21px,2.6vw,26px)/1.2 Fredoka,Inter,sans-serif;color:var(--berryd)}
+.aula-txt p{margin:0 0 16px;font-size:16px;line-height:1.5;color:var(--ink);opacity:1;max-width:46ch}
+.aula-bts{display:flex;flex-wrap:wrap;gap:10px}
+.aula-bts button{min-height:48px;padding:0 18px;border-radius:14px;font:600 16px/1 Inter,sans-serif;cursor:pointer}
+.aula-pri{background:var(--berry);border:1px solid var(--berry);color:#fff}
+.aula-sec{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.aula-ok{margin-top:12px;background:none;border:0;padding:4px 0;min-height:0;color:var(--muted);font:500 14px/1.3 Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.aula-mini{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--berryd);border:0;border-radius:99px;padding:9px 16px 9px 10px;font:600 15px/1 Inter,sans-serif;cursor:pointer;min-height:0}
+.aula-mini[hidden]{display:none}
+.aula-mini i{width:26px;height:26px;border-radius:50%;background:var(--berry);color:#fff;display:grid;place-items:center;font-style:normal}
+@media(max-width:700px){.aula{grid-template-columns:minmax(0,1fr)}.aula-bts button{flex:1 1 100%}}
+.vmodal{position:fixed;inset:0;z-index:70;background:rgba(26,12,30,.93);display:grid;place-items:center;padding:16px}
 .vmodal[hidden]{display:none}
-.vcaixa{width:min(900px,100%);background:var(--card);color:var(--ink);border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-.vtopo{display:flex;align-items:center;gap:10px;margin:0 2px 10px}.vtopo h3{margin:0;flex:1;font-size:18px;color:var(--berryd)}
-.vtopo button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 inherit;cursor:pointer}
-.vquadro{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vquadro iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.bv{width:min(420px,100%);text-align:center;padding:24px 20px 18px}.bv h3{margin:0 0 6px;font-size:22px;color:var(--berryd)}.bv p{margin:0 0 18px;font-size:16px;line-height:1.45}
-.bv .bvb{display:grid;gap:10px}.bv .bvb button{min-height:50px;border-radius:14px;font:600 16px/1 inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.bv .bvb .pri{background:var(--berry);border-color:var(--berry);color:#fff}.bv .bvb .lnk3{border:0;background:none;color:var(--muted);text-decoration:underline;min-height:40px}
-#vervideo{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:6px 12px;font:600 14px/1 inherit;cursor:pointer;min-height:0}
+.vcaixa{width:min(960px,100%)}
+.vtopo{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#fff}.vtopo h3{margin:0;flex:1;font:600 19px/1.25 Fredoka,Inter,sans-serif;color:#fff}
+.vfechar{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer;min-height:0;padding:0}
+.vfechar:hover,.vfechar:focus-visible{background:rgba(255,255,255,.3)}
+.vquadro{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}.vquadro iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
-<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="vervideo">▶ Vídeo</button><button type="button" id="comousar">Como usar</button><button type="button" id="sair" class="lnk2">Sair</button></nav>
+<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="comousar">Como usar</button><button type="button" id="sair" class="lnk2">Sair</button></nav>
 <header class="band top" data-view="fazer"><div class="in">
   <h1>Foto em gráfico de crochê</h1>
   <p>Suba uma imagem e escolha quantos pontos de largura e quantas cores. Cada quadradinho vira um ponto, com a receita carreira por carreira.</p>
+  <section class="aula" id="aula" aria-labelledby="aula-t">
+    <button type="button" class="aula-capa" id="aulaplay" aria-label="Assistir ao vídeo de como usar o app"><img src="https://i.ytimg.com/vi/3ThsvEYA4ig/hqdefault.jpg" alt="" loading="lazy"><span class="aula-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button>
+    <div class="aula-txt">
+      <h2 id="aula-t">Aprenda a usar em poucos minutos</h2>
+      <p>No vídeo, um desenho vira gráfico de crochê do começo ao fim. Com a sua foto, é só fazer igual.</p>
+      <div class="aula-bts"><button type="button" class="aula-pri" id="aulaver">Assistir ao vídeo</button><button type="button" class="aula-sec" id="aulatour">Passo a passo na tela</button></div>
+      <button type="button" class="aula-ok" id="aulaok">Já sei usar, esconder</button>
+    </div>
+  </section>
+  <button type="button" class="aula-mini" id="aulamini" hidden><i aria-hidden="true">▶</i>Ver o vídeo de como usar</button>
 </div></header>
 
 <main class="band" id="tool" data-view="fazer">
@@ -255,8 +281,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
   </div>
 </div></section>
 
-<div class="vmodal" id="vmodal" hidden role="dialog" aria-modal="true" aria-labelledby="vtit"><div class="vcaixa"><div class="vtopo"><h3 id="vtit">Como usar o app</h3><button type="button" id="vfechar">Fechar</button></div><div class="vquadro" id="vquadro"></div></div></div>
-<div class="vmodal" id="bvmodal" hidden role="dialog" aria-modal="true" aria-labelledby="bvtit"><div class="vcaixa bv"><h3 id="bvtit">Boas-vindas! 🧶</h3><p>Quer aprender a usar o app? Leva só alguns minutos.</p><div class="bvb"><button type="button" class="pri" id="bvvideo">▶ Ver o vídeo</button><button type="button" id="bvtour">Ver o passo a passo na tela</button><button type="button" class="lnk3" id="bvnao">Agora não</button></div></div></div>
+<div class="vmodal" id="vmodal" hidden role="dialog" aria-modal="true" aria-labelledby="vtit"><div class="vcaixa"><div class="vtopo"><h3 id="vtit">Como usar o Desenho em Crochê</h3><button type="button" class="vfechar" id="vfechar" aria-label="Fechar o vídeo">×</button></div><div class="vquadro" id="vquadro"></div></div></div>
 <script>/*__USUARIA__*/</script>
 <script src="/vendor/jspdf.umd.min.js"></script>
 <script>
@@ -1019,19 +1044,20 @@ function tPos(){if(tI<0)return;const e=tAlvo(tPassos[tI]);if(!e)return;const r=e
   let x=r.left+r.width/2-bw/2;x=Math.max(12,Math.min(x,innerWidth-bw-12));
   Object.assign(tBal.style,{top:(y+sy)+'px',left:(x+sx)+'px'})}
 addEventListener('scroll',()=>{if(tI>=0)tPos()},{passive:true});
-$('#comousar').addEventListener('click',tourAbrir);
+$('#comousar').addEventListener('click',()=>{mostrar('fazer');if(location.hash&&location.hash!=='#fazer')history.replaceState(null,'','#fazer');aula(true);window.scrollTo(0,0);$('#aulaplay').focus({preventScroll:true})});
 let tourVisto=false;try{tourVisto=!!localStorage.getItem(TK)}catch(_){tourVisto=true}
-const VID='3ThsvEYA4ig';
-function videoAbrir(){$('#vquadro').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VID+'?autoplay=1&rel=0&modestbranding=1" title="Como usar o app" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';$('#vmodal').hidden=false;$('#vfechar').focus()}
-function videoFechar(){$('#vmodal').hidden=true;$('#vquadro').innerHTML='';$('#vervideo').focus({preventScroll:true})}
-$('#vervideo').addEventListener('click',videoAbrir);$('#vfechar').addEventListener('click',videoFechar);
-$('#vmodal').addEventListener('click',e=>{if(e.target.id==='vmodal')videoFechar()});
-function bvFechar(){$('#bvmodal').hidden=true;try{localStorage.setItem(TK,'1')}catch(_){}}
-$('#bvvideo').addEventListener('click',()=>{bvFechar();videoAbrir()});
-$('#bvtour').addEventListener('click',()=>{bvFechar();tourAbrir()});
-$('#bvnao').addEventListener('click',()=>{bvFechar();msg('Quando quiser, toque em "▶ Vídeo" ou "Como usar" lá em cima.','ok')});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#vmodal').hidden)videoFechar();else if(!$('#bvmodal').hidden)bvFechar()});
-if(!tourVisto)setTimeout(()=>{if(!location.hash||location.hash==='#fazer'){$('#bvmodal').hidden=false;$('#bvvideo').focus()}},900);
+const VID='3ThsvEYA4ig',AK='dc-aula-escondida';let vVolta=null;
+function videoAbrir(){vVolta=document.activeElement;$('#vquadro').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VID+'?autoplay=1&rel=0&modestbranding=1" title="Como usar o Desenho em Crochê" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';$('#vmodal').hidden=false;document.body.style.overflow='hidden';$('#vfechar').focus()}
+function videoFechar(){$('#vmodal').hidden=true;$('#vquadro').innerHTML='';document.body.style.overflow='';if(vVolta&&vVolta.focus)vVolta.focus({preventScroll:true})}
+function aula(mostra){$('#aula').hidden=!mostra;$('#aulamini').hidden=mostra;try{mostra?localStorage.removeItem(AK):localStorage.setItem(AK,'1')}catch(_){}}
+$('#aulaplay').addEventListener('click',videoAbrir);$('#aulaver').addEventListener('click',videoAbrir);$('#aulamini').addEventListener('click',videoAbrir);
+$('#aulatour').addEventListener('click',tourAbrir);
+$('#aulaok').addEventListener('click',()=>{aula(false);$('#aulamini').focus()});
+$('#vfechar').addEventListener('click',videoFechar);
+$('#vmodal').addEventListener('click',e=>{if(e.target.id==='vmodal'||e.target.classList.contains('vcaixa'))videoFechar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vmodal').hidden)videoFechar()});
+$('.aula-capa img').addEventListener('error',e=>{e.target.remove()});
+try{if(localStorage.getItem(AK))aula(false)}catch(_){}
 }
 </script>
 </body>
