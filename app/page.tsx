@@ -42,9 +42,19 @@ export default function Inicio() {
             <a className="botao forte" href={CHECKOUT}>Quero o meu <span aria-hidden="true">→</span></a>
             <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
           </div>
-          <p className="preco">R$ 29,90 · pagamento único · acesso na hora</p>
+          <p className="preco">R$ 29,90 · pagamento único · gráficos ilimitados</p>
         </div>
       </header>
+
+      <section className="ilimitado" aria-label="Gráficos ilimitados">
+        <div className="wrap">
+          <span className="inf" aria-hidden="true">∞</span>
+          <div>
+            <h2>Gráficos ilimitados</h2>
+            <p>Faça quantos gráficos quiser, de quantas fotos quiser: do netinho, da família, do bichinho, das encomendas das clientes. Pagou uma vez, é seu. <b>Sem mensalidade e sem limite.</b></p>
+          </div>
+        </div>
+      </section>
 
       <section className="secao">
         <div className="wrap">
@@ -90,7 +100,7 @@ export default function Inicio() {
         <div className="wrap chamada">
           <h2>Comece hoje</h2>
           <p className="valor"><strong>R$ 29,90</strong> pagamento único</p>
-          <p>Sem mensalidade. 7 dias de garantia.</p>
+          <p>Sem mensalidade. Gráficos ilimitados. 7 dias de garantia.</p>
           <a className="botao grande" href={CHECKOUT}>Quero o meu por R$ 29,90 <span aria-hidden="true">→</span></a>
         </div>
       </section>

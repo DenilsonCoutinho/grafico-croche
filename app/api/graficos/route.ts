@@ -6,7 +6,7 @@ export async function GET(req: Request) {
   const u = await usuarioAtivo(req.headers);
   if (!u) return Response.json({ erro: "faça login" }, { status: 401 });
   const { rows } = await pool.query(
-    `select id, nome, miniatura, atualizado_em from grafico where user_id = $1 order by atualizado_em desc limit 200`,
+    `select id, nome, miniatura, atualizado_em from grafico where user_id = $1 order by atualizado_em desc`,
     [u.id],
   );
   return Response.json(rows);
