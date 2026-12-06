@@ -88,17 +88,3 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:560px){.ilimitado .wrap{flex-direction:column;text-align:center}}
 
 
-.ensina{background:var(--berry);color:#fff;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:18px 18px}
-.ensina-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,5vw,64px);align-items:center}
-.ensina h2{color:#fff;margin:0 0 12px}
-.ensina-txt p{margin:0 0 12px;font-size:clamp(16px,2vw,18px);line-height:1.55;max-width:48ch;color:#fff}
-.ensina-app{margin:0}
-.ensina-cartao{background:var(--card);color:var(--ink);border-radius:20px;padding:16px 16px 18px;box-shadow:0 18px 40px rgba(60,10,35,.3);display:grid;gap:12px;transform:rotate(-1.5deg)}
-.ensina-capa{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#2a1830;outline:2px dashed var(--berry);outline-offset:5px;margin:7px}
-.ensina-capa img{width:100%;height:100%;object-fit:cover;display:block}
-.ensina-play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--berry);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px rgba(255,255,255,.9),0 8px 20px rgba(0,0,0,.35)}
-.ensina-play svg{margin-left:3px}
-.ensina-cartao b{font:600 20px/1.2 Fredoka,Inter,sans-serif;color:var(--berryd)}
-.ensina-bt{justify-self:start;background:var(--berry);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;font-size:15px}
-.ensina-app figcaption{margin-top:16px;text-align:center;font-size:14px;color:#fff;opacity:.9}
-@media(max-width:760px){.ensina-grade{grid-template-columns:minmax(0,1fr)}.ensina-cartao{transform:none}}

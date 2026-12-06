@@ -14,7 +14,6 @@ const EXEMPLOS = [
 ];
 
 const VEM = [
-  ["Vídeo que ensina a usar", "Dentro do app tem um vídeo mostrando tudo do começo ao fim, e um passo a passo na tela."],
   ["Qualquer foto ou desenho", "Envie a imagem e escolha quantas cores quer. O app simplifica e deixa o desenho nítido."],
   ["Tamanho em centímetros", "Diga a largura da peça e a agulha (2 a 4 mm). O app calcula os pontos e as carreiras."],
   ["Receita carreira por carreira", "Quantos pontos de cada cor, em ordem, e você marca cada carreira terminada."],
@@ -85,27 +84,6 @@ export default function Inicio() {
             <div className="passo"><b>2. Diga o tamanho</b>Largura em cm e a agulha. O app calcula os pontos para linha de amigurumi.</div>
             <div className="passo"><b>3. Crochete</b>Siga a receita, marque as carreiras feitas e baixe o PDF para imprimir.</div>
           </div>
-        </div>
-      </section>
-
-      <section className="secao ensina">
-        <div className="wrap ensina-grade">
-          <div className="ensina-txt">
-            <h2>Tem vídeo ensinando, dentro do app</h2>
-            <p>Assim que você entra, já encontra um vídeo mostrando do começo ao fim como transformar a imagem em gráfico. Assista no seu ritmo, pause, volte, veja quantas vezes quiser.</p>
-            <p>E se preferir, o app também mostra o passo a passo na própria tela, apontando cada botão.</p>
-          </div>
-          <figure className="ensina-app" aria-label="Como o vídeo aparece dentro do app">
-            <div className="ensina-cartao" aria-hidden="true">
-              <div className="ensina-capa">
-                <img src="https://i.ytimg.com/vi/3ThsvEYA4ig/hqdefault.jpg" alt="" loading="lazy" />
-                <span className="ensina-play"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
-              </div>
-              <b>Aprenda a usar em poucos minutos</b>
-              <span className="ensina-bt">Assistir ao vídeo</span>
-            </div>
-            <figcaption>Assim aparece para você depois da compra</figcaption>
-          </figure>
         </div>
       </section>
 
