@@ -428,7 +428,7 @@ function bgMask(assign,cols,rows,K){
   return m;
 }
 
-function colorMask(labs,cols,rows,bgC,fgC){
+function colorMask(labs,cols,rows,bgC,fgC,presoMax){
   const n=cols*rows,m=new Uint8Array(n),near=(i,C)=>{let b=Infinity;for(const c of C){const a=labs[i*3]-c[0],d=labs[i*3+1]-c[1],e=labs[i*3+2]-c[2],v=a*a+d*d+e*e;if(v<b)b=v}return b};
   for(let i=0;i<n;i++)m[i]=near(i,bgC)<near(i,fgC)?1:0;
   for(let pass=0;pass<3;pass++){const g=m.slice();
@@ -448,10 +448,62 @@ function colorMask(labs,cols,rows,bgC,fgC){
   for(let c=0;c<cols;c++){st.push(c,(rows-1)*cols+c)}for(let r=0;r<rows;r++){st.push(r*cols,r*cols+cols-1)}
   while(st.length){const j=st.pop();if(seen[j]||!m[j])continue;seen[j]=1;const r=Math.floor(j/cols),c=j%cols;
     if(r>0)st.push(j-cols);if(r<rows-1)st.push(j+cols);if(c>0)st.push(j-1);if(c<cols-1)st.push(j+1)}
-  for(let i=0;i<n;i++)if(m[i]&&!seen[i])m[i]=0;
+  if(!presoMax){for(let i=0;i<n;i++)if(m[i]&&!seen[i])m[i]=0}
+  else{// só buracos pequenos (boca, sombra) voltam a ser assunto; áreas grandes cercadas (entre uma cordinha e a madeira) continuam fundo
+    const vis=new Uint8Array(n);
+    for(let i=0;i<n;i++){if(!m[i]||seen[i]||vis[i])continue;const comp=[],st2=[i];vis[i]=1;
+      while(st2.length){const j=st2.pop();comp.push(j);const r=Math.floor(j/cols),c=j%cols;for(const k of[r>0?j-cols:-1,r<rows-1?j+cols:-1,c>0?j-1:-1,c<cols-1?j+1:-1])if(k>=0&&m[k]&&!seen[k]&&!vis[k]){vis[k]=1;st2.push(k)}}
+      if(comp.length<n*presoMax)for(const j of comp)m[j]=0}}
   const bg=m.reduce((a,b)=>a+b,0);
   return(bg<n*0.03||bg>n*0.97)?null:m;
 }
+
+// Máscara do fundo em alta resolução: S x S pedacinhos por ponto.
+// Um ponto só vira fundo se a maior parte dele for fundo; nos pontos que ficam como assunto,
+// a cor passa a ser a média só dos pedacinhos do assunto (a borda fica nítida, sem "sombra").
+function silhueta(src,cr,cols,rows,labs,det){
+  const S=cols*rows>9000?3:4,hc=cols*S,hr=rows*S;
+  if(cr.w<hc/2||cr.h<hr/2)return null;
+  const hl=sample(src,cr,hc,hr);
+  let hm=det?colorMask(hl,hc,hr,det.bgC,det.fgC,0.01):null;
+  if(!hm){const KD=6,km=kmeans(hl,hc*hr,KD);hm=bgMask(km.assign,hc,hr,KD)}
+  if(!hm)return null;
+  const n=cols*rows,m=new Uint8Array(n),tot=S*S;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    let bg=0,L=0,A=0,B=0,k=0;
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const j=(r*S+y)*hc+c*S+x;if(hm[j])bg++;else{L+=hl[j*3];A+=hl[j*3+1];B+=hl[j*3+2];k++}}
+    const i=r*cols+c;
+    if(bg>tot*0.55)m[i]=1;
+    else if(k&&bg){labs[i*3]=L/k;labs[i*3+1]=A/k;labs[i*3+2]=B/k}
+  }
+  const bgN=m.reduce((a,b)=>a+b,0);
+  return(bgN<n*0.03||bgN>n*0.97)?null:m;
+}
+
+// O fundo marcado é liso o bastante para virar uma cor só?
+function fundoLiso(labs,mask){
+  let k=0,L=0,A=0,B=0;for(let i=0;i<mask.length;i++)if(mask[i]){L+=labs[i*3];A+=labs[i*3+1];B+=labs[i*3+2];k++}
+  if(!k)return false;L/=k;A/=k;B/=k;let v=0;
+  for(let i=0;i<mask.length;i++)if(mask[i]){const a=labs[i*3]-L,b=labs[i*3+1]-A,c=labs[i*3+2]-B;v+=a*a+b*b+c*c}
+  const desvio=Math.sqrt(v/k);
+  // quão diferente o assunto é do fundo: parte do assunto bem longe da cor do fundo
+  let fg=0,longe=0;for(let i=0;i<mask.length;i++)if(!mask[i]){fg++;const a=labs[i*3]-L,b=labs[i*3+1]-A,c=labs[i*3+2]-B;if(Math.sqrt(a*a+b*b+c*c)>desvio*2.5)longe++}
+  const sep=fg?longe/fg:0;
+  return sep>=SEPARA_MIN;
+}
+// medido em fotos reais: quando dá certo juntar o fundo, 60% ou mais do assunto é bem diferente do fundo; quando engole o assunto, quase 0%
+const SEPARA_MIN=0.35;
+
+// Quantas cores a foto precisa (4 a 8): a menor quantidade em que as cores do gráfico ficam perto das cores da foto.
+function autoCores(src,cr){
+  const c=40,r=Math.max(2,Math.round(c*cr.h/cr.w)),n=c*r,labs=sample(src,cr,c,r);
+  for(let K=4;K<=8;K++){const km=kmeans(labs,n,K);let e=0;
+    for(let i=0;i<n;i++){const q=km.cent[km.assign[i]],a=labs[i*3]-q[0],b=labs[i*3+1]-q[1],d=labs[i*3+2]-q[2];e+=Math.sqrt(a*a+b*b+d*d)}
+    if(e/n<=CORES_ERRO)return K}
+  return 8;
+}
+// medido em fotos reais: até 7,5 de diferença média as cores do gráfico ainda parecem as da foto
+const CORES_ERRO=7.5;
 
 function findSubject(src,face){
   const cols=60,rows=Math.max(2,Math.round(cols*src.h/src.w)),n=cols*rows;
@@ -639,9 +691,16 @@ function processImg(src,o){
   const labs=sample(src,cr,cols,rows);
   let grid,pal,mask=null;
   if(o.bg&&o.K>=2){
-    if(det)mask=colorMask(labs,cols,rows,det.bgC,det.fgC);
-    if(!mask){const KD=6,km=kmeans(labs,n,KD);mask=bgMask(km.assign,cols,rows,KD)}
+    // silhueta fiel: decide fundo x assunto olhando 4x4 pedacinhos por ponto,
+    // e os pontos da borda do assunto pegam só a cor do assunto (sem misturar com o fundo)
+    mask=silhueta(src,cr,cols,rows,labs,det);
+    if(!mask){
+      if(det)mask=colorMask(labs,cols,rows,det.bgC,det.fgC);
+      if(!mask){const KD=6,km=kmeans(labs,n,KD);mask=bgMask(km.assign,cols,rows,KD)}
+    }
   }
+  // fundo que não é liso (close do bicho, foto com muita coisa atrás): juntar engoliria o assunto, então não junta
+  if(mask&&!fundoLiso(labs,mask))mask=null;
   let lock=null;
   if(mask){
     let L=0,A=0,B=0,k=0,idx=[];
@@ -711,6 +770,8 @@ function build(){
   const cr=o.crop||(o.frame&&subjDet&&subjDet.crop)||{x:0,y:0,w:src.w,h:src.h},ck=cr.x+','+cr.y+','+cr.w+','+cr.h;
   if(drawKey!==ck){drawKey=ck;drawing=isDrawing(src,cr)>=0.88;
     if(drawing){$('#k').value=countColors(src,cr);outs();o.K=+$('#k').value}}
+  // foto nova (não desenho): o app escolhe sozinho quantas cores ela precisa, de 4 a 8
+  if(freshImg&&!drawing&&!restaurando){$('#k').value=autoCores(src,cr);outs();o.K=+$('#k').value}
   o.crisp=drawing;
   if(drawing){if(tightKey!==ck){tightKey=ck;tight=tightDrawing(src,cr);const hs=tight.bg?heartScore(src,tight.crop,tight.bg):{score:0};tight.heart=hs.score>=0.86&&hs.one?hs.fg:null}o.sym=tight.sym;o.bgLab=tight.bg;if(!manual){o.crop=tight.crop;o.margin=+$('#mg').value;o.heart=tight.heart}
     // coração recém-escolhido já começa pequeno: 9 x 9 com 1 ponto de fundo
