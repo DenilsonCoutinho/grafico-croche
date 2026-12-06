@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore, type ReactNode } from "react";
-import { MINUTOS, PRECO_LANCAMENTO, PRECO_CHEIO, CHECKOUT_LANCAMENTO, CHECKOUT_CHEIO } from "@/lib/oferta";
+import { MINUTOS, PRECO_LANCAMENTO, PRECO_CHEIO, CHECKOUT_LANCAMENTO, CHECKOUT_CHEIO, DESCONTO } from "@/lib/oferta";
 
 const CHAVE = "dc-oferta-inicio";
 const DURACAO = MINUTOS * 60 * 1000;
@@ -54,7 +54,7 @@ export function Contador({ onde }: { onde: "topo" | "final" | "faixa" }) {
   if (onde === "faixa") {
     return o.ativa ? (
       <a className={`faixa-preco${s <= 60 ? " urgente" : ""}`} href={o.checkout}>
-        <span><em>50% OFF</em> Últimos minutos por {PRECO_LANCAMENTO}. Depois, {PRECO_CHEIO}.</span>
+        <span><em>{DESCONTO}% OFF</em> Últimos minutos por {PRECO_LANCAMENTO}. Depois, {PRECO_CHEIO}.</span>
         <b role="timer">{mmss(s)}</b>
       </a>
     ) : (
@@ -65,7 +65,7 @@ export function Contador({ onde }: { onde: "topo" | "final" | "faixa" }) {
   const resta = Math.max(0, Math.min(100, (s / (MINUTOS * 60)) * 100));
   return (
     <div className={`alarme alarme-${onde}${s <= 60 ? " urgente" : ""}`}>
-      <p className="alarme-topo"><i aria-hidden="true" />Atenção: seu desconto de 50% está acabando</p>
+      <p className="alarme-topo"><i aria-hidden="true" />Atenção: seu desconto de {DESCONTO}% está acabando</p>
       <div className="alarme-corpo">
         <p className="alarme-relogio" role="timer" aria-label={`Faltam ${Math.floor(s / 60)} minutos e ${s % 60} segundos`}>{mmss(s)}</p>
         <div className="alarme-barra" aria-hidden="true"><span style={{ width: `${resta}%` }} /></div>
