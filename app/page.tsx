@@ -1,4 +1,5 @@
 import { Rastreio } from "./rastreio";
+import { Contador, LinkCompra, Preco } from "./contador";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -26,7 +27,7 @@ const PERGUNTAS = [
   ["Funciona com qualquer foto?", "Sim. Fotos com o bicho ou a pessoa bem de frente e fundo simples ficam melhores. Desenhos e logos ficam muito nítidos."],
   ["Preciso saber muito de crochê?", "Saber fazer ponto baixo já basta. A receita diz quantos pontos de cada cor fazer em cada carreira."],
   ["Como recebo o acesso?", "Logo depois da compra chega um e-mail para você criar sua senha. Depois é só entrar no site."],
-  ["É mensalidade?", "Não. É um pagamento único de R$ 29,90 e você usa quanto quiser."],
+  ["É mensalidade?", "Não. É um pagamento único e você usa quanto quiser."],
   ["E se eu não gostar?", "Você tem 7 dias de garantia para pedir o dinheiro de volta."],
 ];
 
@@ -34,15 +35,17 @@ export default function Inicio() {
   return (
     <main className="inicio">
       <Rastreio />
+      <Contador onde="faixa" />
       <header className="topo">
         <div className="wrap">
           <h1>Sua foto vira gráfico de crochê</h1>
           <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
           <div className="acoes">
-            <a className="botao forte" href={CHECKOUT}>Quero o meu <span aria-hidden="true">→</span></a>
+            <LinkCompra className="botao forte">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
             <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
           </div>
-          <p className="preco">R$ 29,90 · pagamento único · gráficos ilimitados</p>
+          <p className="preco"><Preco /> · pagamento único · gráficos ilimitados</p>
+          <Contador onde="topo" />
         </div>
       </header>
 
@@ -99,9 +102,10 @@ export default function Inicio() {
       <section className="secao suave">
         <div className="wrap chamada">
           <h2>Comece hoje</h2>
-          <p className="valor"><strong>R$ 29,90</strong> pagamento único</p>
+          <p className="valor"><strong><Preco /></strong> pagamento único</p>
           <p>Sem mensalidade. Gráficos ilimitados. 7 dias de garantia.</p>
-          <a className="botao grande" href={CHECKOUT}>Quero o meu por R$ 29,90 <span aria-hidden="true">→</span></a>
+          <Contador onde="final" />
+          <LinkCompra className="botao grande">Quero o meu por <Preco /> <span aria-hidden="true">→</span></LinkCompra>
         </div>
       </section>
 

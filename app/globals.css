@@ -88,3 +88,46 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:560px){.ilimitado .wrap{flex-direction:column;text-align:center}}
 
 
+
+.faixa-preco{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px;padding:10px 16px;background:#2b1030;color:#fff;text-decoration:none;font-size:15px;line-height:1.3;text-align:center}
+.faixa-preco b{font:700 18px/1 Fredoka,Inter,sans-serif;color:#ffd2e0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.faixa-preco,.faixa-preco b{text-decoration:none}.faixa-preco:hover b,.faixa-preco:focus-visible b{text-decoration:underline}
+.contador{margin-top:24px;max-width:540px;background:#2b1030;color:#fff;border-radius:20px;padding:18px 20px 16px;box-shadow:0 14px 34px rgba(40,5,25,.35)}
+.contador-final{margin:0 auto 24px;text-align:left}
+.contador .contador-tit{margin:0 0 4px;font:700 clamp(22px,4.4vw,27px)/1.15 Fredoka,Inter,sans-serif;color:#fff;max-width:none}
+.contador .contador-t{margin:0 0 14px;font-size:16px;line-height:1.45;color:#f5dbe5;max-width:none}.contador-t b{color:#fff;font-weight:700}
+.contador-n{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.contador-n span{background:var(--berry);border-radius:12px;padding:10px 4px 8px;text-align:center}
+.contador-n b{display:block;font:700 clamp(30px,6.4vw,40px)/1 Fredoka,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.contador-n small{display:block;margin-top:5px;font-size:13px;color:#ffe3ec}
+.contador .contador-d{margin:12px 0 0;font-size:14px;line-height:1.4;color:#f5dbe5;max-width:none}
+@keyframes pulsa{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:no-preference){.contador.urgente .contador-n span:last-child{animation:pulsa 1s ease-in-out infinite}}
+.faixa-preco b{font-size:20px}.faixa-preco.fim{position:static}
+.contador-n.dois{grid-template-columns:repeat(2,1fr)}
+.contador .contador-t{margin:14px 0 0}
+@media(prefers-reduced-motion:no-preference){.contador.urgente .contador-n span{animation:pulsa 1s ease-in-out infinite}}
+
+.faixa-preco{background:#b3123f;font-weight:600}
+.faixa-preco em{font-style:normal;background:#ffd84d;color:#2b1030;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:6px;font-size:13px}
+.faixa-preco b{color:#fff;background:#2b1030;border-radius:8px;padding:4px 9px}
+.faixa-preco.fim{background:#2b1030}
+.contador .contador-selo{display:inline-block;margin:0 0 8px;background:#ffd84d;color:#2b1030;font-weight:800;font-size:14px;border-radius:8px;padding:4px 10px;max-width:none}
+.contador .contador-tit{font-size:clamp(24px,5vw,30px)}
+.contador .contador-de{margin:14px 0 0;font-size:20px;color:#fff;max-width:none}
+.contador-de s{color:#e9b3c6;text-decoration-thickness:2px}
+.contador-de b{font:700 28px/1 Fredoka,Inter,sans-serif;color:#ffd84d}
+.contador .contador-t{margin:8px 0 0;color:#f5dbe5}
+
+.alarme{margin-top:24px;max-width:540px;background:#fff;color:#2b1030;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(40,5,25,.35)}
+.alarme-final{margin:0 auto 24px}
+.alarme .alarme-topo{margin:0;max-width:none;display:flex;align-items:center;gap:10px;background:#d0103a;color:#fff;font:800 15px/1.3 Inter,sans-serif;padding:11px 16px}
+.alarme-topo i{flex:none;width:10px;height:10px;border-radius:50%;background:#fff}
+.alarme-corpo{padding:14px 18px 18px;text-align:center}
+.alarme .alarme-relogio{margin:0;max-width:none;font:700 clamp(60px,15vw,76px)/1 Fredoka,Inter,sans-serif;color:#d0103a;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.alarme-barra{height:12px;border-radius:99px;background:#f6d5df;margin:12px 0 12px;overflow:hidden}
+.alarme-barra span{display:block;height:100%;background:linear-gradient(90deg,#d0103a,#ff5a7a);border-radius:99px;transition:width 1s linear}
+.alarme .alarme-preco{margin:0;max-width:none;font-size:19px;color:#2b1030}.alarme-preco s{color:#9a7a88}.alarme-preco b{font:700 32px/1 Fredoka,Inter,sans-serif;color:#d0103a}
+.alarme .alarme-nota{margin:8px 0 0;max-width:none;font-size:14px;line-height:1.4;color:#6b4a5a}
+@media(prefers-reduced-motion:no-preference){.alarme-topo i{animation:pisca 1s steps(2) infinite}.alarme.urgente .alarme-relogio{animation:pulsa 1s ease-in-out infinite}}
+@keyframes pisca{50%{opacity:.15}}
