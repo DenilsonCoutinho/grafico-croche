@@ -41,8 +41,18 @@ h2{font:600 24px/1.15 Fredoka,Inter,sans-serif;margin:0}
 .f output{font:600 18px Fredoka,Inter,sans-serif;color:var(--berryd)}
 .crop{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;background:var(--card)}
 .crop img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
-.sel{position:absolute;border:2px solid #fff;outline:2px solid var(--berry);box-shadow:0 0 0 999px rgba(0,0,0,.4);pointer-events:none}
-.sel.auto{border-style:dashed;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.sel{position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(20,5,15,.5);cursor:move;touch-action:none}
+.sel.auto{box-shadow:0 0 0 999px rgba(20,5,15,.38)}
+.sel .h{position:absolute;width:44px;height:44px;touch-action:none}
+.sel .h::before{content:"";position:absolute;width:20px;height:20px;border:5px solid #fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.sel .h-nw{left:-10px;top:-10px;cursor:nwse-resize}.sel .h-nw::before{left:8px;top:8px;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.sel .h-ne{right:-10px;top:-10px;cursor:nesw-resize}.sel .h-ne::before{right:8px;top:8px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.sel .h-sw{left:-10px;bottom:-10px;cursor:nesw-resize}.sel .h-sw::before{left:8px;bottom:8px;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.sel .h-se{right:-10px;bottom:-10px;cursor:nwse-resize}.sel .h-se::before{right:8px;bottom:8px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.parte-bts{display:flex;gap:8px;margin-top:8px}.parte-bts button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1.2 Inter,sans-serif;cursor:pointer;padding:0 8px}
+.parte-bts button[aria-pressed="true"]{background:var(--berry);border-color:var(--berry);color:#fff}
+.parte-dica{display:block;margin-top:8px}
+#photoopts .fundo-op{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:10px;font-size:15px;font-weight:500;text-align:left;cursor:pointer;width:auto}.fundo-op input{width:22px!important;min-width:0;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--berry);flex:0 0 22px}
 select{width:100%;font:16px Inter,sans-serif;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .lnk{min-height:32px;padding:0 6px;border:0;background:none;text-decoration:underline;font-size:13px}
 .stepper{display:flex;gap:8px;align-items:center}.mgv{flex:1;text-align:center;font:600 18px Fredoka,Inter,sans-serif;color:var(--berryd)}.stepper button{min-width:44px;padding:0;font-size:20px;flex:none}
@@ -209,9 +219,12 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
     </label>
 
     <div class="f" id="partbox"><label class="step" for="fr">2. Qual parte da foto?</label>
-      <div id="photoopts"><select id="fr"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
-      <div class="crop" id="crop"><img id="cropimg" alt="Foto: arraste para escolher a parte"><div class="sel" id="sel" hidden></div></div>
-      <small>Ou <b>arraste na foto</b> para escolher você mesma a parte, por exemplo só o rosto. <button type="button" class="lnk" id="clr" hidden>Voltar para a foto toda</button></small></div>
+      <div id="photoopts"><select id="fr" hidden aria-hidden="true" tabindex="-1"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
+      <div class="crop" id="crop"><img id="cropimg" alt="Foto com o quadrado da parte escolhida"><div class="sel" id="sel" hidden><span class="h h-nw" data-c="nw"></span><span class="h h-ne" data-c="ne"></span><span class="h h-sw" data-c="sw"></span><span class="h h-se" data-c="se"></span></div></div>
+      <small class="parte-dica"><b>Puxe os cantinhos</b> para escolher a parte que vai virar gráfico. Arraste o meio do quadrado para mudar de lugar.</small>
+      <div class="parte-bts" role="group" aria-label="Atalhos para a parte da foto"><button type="button" id="bprin" aria-pressed="true">Só o principal</button><button type="button" id="btoda" aria-pressed="false">Foto toda</button></div>
+      <label class="fundo-op"><input type="checkbox" id="fundo" checked> Deixar o fundo de uma cor só</label>
+      <button type="button" class="lnk" id="clr" hidden>Desfazer meu ajuste</button></div>
       <div id="mgbox"><label class="q" for="mg">Fundo em volta do desenho</label>
       <div class="stepper"><button type="button" id="mgm" aria-label="Menos fundo">−</button><output id="mgo" class="mgv"></output><button type="button" id="mgp" aria-label="Mais fundo">+</button></div>
       <input type="hidden" id="mg" value="1"><small>Pontos de fundo em cada lado. Mudar aqui não mexe no desenho: só tira ou põe fundo ao redor.</small></div></div>
@@ -693,8 +706,8 @@ function fromHeight(cm){if(!(cm>0)||!lastCrop)return;const g=gauge();setCols(cm/
 function build(){
   if(!src)return;
   const mode=$('#fr').value;
-  const o={cols:+$('#w').value,K:+$('#k').value,ratio:gauge().ratio,clean:+$('#cl').value,bg:!manual&&mode==='auto',detail:true,
-    det:subjDet,frame:(!manual&&mode==='auto')?'body':false,crop:manual};
+  const o={cols:+$('#w').value,K:+$('#k').value,ratio:gauge().ratio,clean:+$('#cl').value,bg:$('#fundo').checked,detail:true,
+    det:(!manual&&mode==='auto')?subjDet:null,frame:(!manual&&mode==='auto')?'body':false,crop:manual};
   const cr=o.crop||(o.frame&&subjDet&&subjDet.crop)||{x:0,y:0,w:src.w,h:src.h},ck=cr.x+','+cr.y+','+cr.w+','+cr.h;
   if(drawKey!==ck){drawKey=ck;drawing=isDrawing(src,cr)>=0.88;
     if(drawing){$('#k').value=countColors(src,cr);outs();o.K=+$('#k').value}}
@@ -710,7 +723,8 @@ function build(){
   const notes=[];
   if(o.heart)notes.push('reconheci um coração: usei o coração desenhado ponto a ponto, com as cores da sua imagem');
   else if(drawing)notes.push('é um desenho: '+(manual?'usei a área que você marcou':'cortei bem justo nele')+(o.sym?' e deixei os dois lados iguais':'')+', e cada ponto pega a cor que mais aparece nele');
-  if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não consegui separar o principal do fundo, então usei a foto toda. Arraste na foto para escolher a parte');
+  if(!manual&&mode==='auto'&&!(subjDet&&subjDet.crop))notes.push('não consegui achar o principal sozinho, então usei a foto toda. Puxe os cantinhos do quadrado para escolher a parte');
+  partesBts();
   $('#note').textContent=notes.length?notes.map(t=>t[0].toUpperCase()+t.slice(1)).join('. ')+'.':'';
 }
 function drawGrid(){
@@ -798,7 +812,7 @@ function openFile(f){
   if(!f)return;
   if(!f.type.startsWith('image/')){msg('Escolha um arquivo de imagem (JPG, PNG ou WebP).','erro');return}
   const u=URL.createObjectURL(f),im=new Image();montando(true);
-  im.onload=()=>{$('#fname').textContent=f.name;setTimeout(()=>{try{origem='foto';loadSource(im)}catch(_){msg('Não deu para montar o gráfico com essa foto. Tente outra.','erro')}finally{montando(false);URL.revokeObjectURL(u)}},30)};
+  im.onload=()=>{$('#fname').textContent=f.name;setTimeout(()=>{try{origem='foto';$('#fr').value='auto';$('#fundo').checked=true;loadSource(im)}catch(_){msg('Não deu para montar o gráfico com essa foto. Tente outra.','erro')}finally{montando(false);URL.revokeObjectURL(u)}},30)};
   im.onerror=()=>{montando(false);msg('Não consegui abrir essa imagem. Fotos HEIC do iPhone precisam virar JPG antes.','erro');URL.revokeObjectURL(u)};
   im.src=u;
 }
@@ -826,18 +840,34 @@ function demoImage(){
   return c;
 }
 
-function drawSel(c,auto){const s=$('#sel');if(!c||!src){s.hidden=true;$('#clr').hidden=true;return}
+let selBox=null;
+function drawSel(c,auto){const s=$('#sel');if(!src){s.hidden=true;$('#clr').hidden=true;return}
+  if(!c)c={x:0,y:0,w:src.w,h:src.h};selBox=c;
   s.hidden=false;s.classList.toggle('auto',!!auto);$('#clr').hidden=!!auto;
   s.style.left=c.x/src.w*100+'%';s.style.top=c.y/src.h*100+'%';s.style.width=c.w/src.w*100+'%';s.style.height=c.h/src.h*100+'%'}
 let drag=null;const cb=$('#crop');
 const fr=e=>{const b=cb.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))]};
-const rectOf=(a,b)=>({x:Math.round(Math.min(a[0],b[0])*src.w),y:Math.round(Math.min(a[1],b[1])*src.h),w:Math.round(Math.abs(a[0]-b[0])*src.w),h:Math.round(Math.abs(a[1]-b[1])*src.h)});
-cb.addEventListener('pointerdown',e=>{if(!src)return;e.preventDefault();drag=fr(e);try{cb.setPointerCapture(e.pointerId)}catch(_){}});
-cb.addEventListener('pointermove',e=>{if(drag)drawSel(rectOf(drag,fr(e)),false)});
-const endDrag=e=>{if(!drag)return;const r=rectOf(drag,fr(e));drag=null;
-  if(r.w<src.w*0.05||r.h<src.h*0.05){build();return}
-  manual=r;build()};
+const MINF=0.06,cl01=v=>Math.max(0,Math.min(1,v));
+function boxFr(){const c=selBox||{x:0,y:0,w:src.w,h:src.h};return{x:c.x/src.w,y:c.y/src.h,w:c.w/src.w,h:c.h/src.h}}
+function boxPx(f){return{x:Math.round(f.x*src.w),y:Math.round(f.y*src.h),w:Math.round(f.w*src.w),h:Math.round(f.h*src.h)}}
+function novoBox(d,p){const b=d.b;let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;
+  if(d.modo==='mover'){const dx=p[0]-d.p[0],dy=p[1]-d.p[1];const nx=Math.max(0,Math.min(1-b.w,b.x+dx)),ny=Math.max(0,Math.min(1-b.h,b.y+dy));return{x:nx,y:ny,w:b.w,h:b.h}}
+  if(d.modo==='novo'){x0=d.p[0];y0=d.p[1];x1=p[0];y1=p[1];return{x:Math.min(x0,x1),y:Math.min(y0,y1),w:Math.abs(x1-x0),h:Math.abs(y1-y0)}}
+  const c=d.modo;if(c.includes('w'))x0=Math.min(cl01(p[0]),x1-MINF);if(c.includes('e'))x1=Math.max(cl01(p[0]),x0+MINF);
+  if(c.includes('n'))y0=Math.min(cl01(p[1]),y1-MINF);if(c.includes('s'))y1=Math.max(cl01(p[1]),y0+MINF);
+  return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
+cb.addEventListener('pointerdown',e=>{if(!src)return;e.preventDefault();const p=fr(e),b=boxFr(),h=e.target.closest('.h');
+  let modo=h?h.dataset.c:(p[0]>=b.x&&p[0]<=b.x+b.w&&p[1]>=b.y&&p[1]<=b.y+b.h?'mover':'novo');
+  drag={modo,p,b,atual:b};try{cb.setPointerCapture(e.pointerId)}catch(_){}});
+cb.addEventListener('pointermove',e=>{if(!drag)return;drag.atual=novoBox(drag,fr(e));drawSel(boxPx(drag.atual),false)});
+const endDrag=()=>{if(!drag)return;const f=drag.atual,mexeu=Math.abs(f.x-drag.b.x)+Math.abs(f.y-drag.b.y)+Math.abs(f.w-drag.b.w)+Math.abs(f.h-drag.b.h)>0.004;drag=null;
+  if(!mexeu||f.w<MINF||f.h<MINF){build();return}
+  manual=boxPx(f);build()};
 cb.addEventListener('pointerup',endDrag);cb.addEventListener('pointercancel',()=>{drag=null;build()});
+function partesBts(){const m=$('#fr').value;$('#bprin').setAttribute('aria-pressed',String(!manual&&m==='auto'));$('#btoda').setAttribute('aria-pressed',String(!manual&&m==='full'))}
+$('#bprin').addEventListener('click',()=>{manual=null;$('#fr').value='auto';$('#fundo').checked=true;build()});
+$('#btoda').addEventListener('click',()=>{manual=null;$('#fr').value='full';$('#fundo').checked=false;build()});
+$('#fundo').addEventListener('change',()=>build());
 $('#clr').addEventListener('click',()=>{manual=null;build()});
 $('#fr').addEventListener('change',()=>{manual=null;build()});
 let sizeT=0;const later=f=>{clearTimeout(sizeT);sizeT=setTimeout(f,450)};
@@ -871,7 +901,7 @@ const RK='dc-rascunho-'+String(window.__USUARIA__||'').replace(/[^\w]+/g,'').sli
 let rascT=0,restaurando=false,origem='demo';
 function rascunho(){if(restaurando||origem==='demo'||!grid)return;clearTimeout(rascT);rascT=setTimeout(()=>{
   const r={v:1,origem,foto:(origem==='foto'&&src)?$('#thumb').src:null,fname:$('#fname').textContent,
-    ctl:{w:$('#w').value,k:$('#k').value,cl:$('#cl').value,fr:$('#fr').value,mg:$('#mg').value,hook:$('#hook').value},manual,
+    ctl:{w:$('#w').value,k:$('#k').value,cl:$('#cl').value,fr:$('#fr').value,fd:$('#fundo').checked,mg:$('#mg').value,hook:$('#hook').value},manual,
     cols,rows,pal,grid:b64(grid),done:[...done],currentId,currentNome};
   try{localStorage.setItem(RK,JSON.stringify(r))}catch(_){}},400)}
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
@@ -995,7 +1025,7 @@ function restaurar(){let r=null;try{r=JSON.parse(localStorage.getItem(RK)||'null
     currentId=r.currentId||null;currentNome=r.currentNome||'';undo=[];brush=0;$('#fname').textContent=r.fname||'';renderAll();showSize();toNext();markCurrent()};
   const c=r.ctl||{};if(c.hook&&HOOKS[c.hook])$('#hook').value=c.hook;
   if(r.origem==='foto'&&r.foto){const im=new Image();montando(true);
-    im.onload=()=>{restaurando=true;try{if(c.fr)$('#fr').value=c.fr;loadSource(im);
+    im.onload=()=>{restaurando=true;try{if(c.fr)$('#fr').value=c.fr;if(typeof c.fd==='boolean')$('#fundo').checked=c.fd;loadSource(im);
       if(c.w)$('#w').value=c.w;if(c.k)$('#k').value=c.k;if(c.cl!=null)$('#cl').value=c.cl;if(c.mg!=null)setMg(+c.mg);outs();manual=r.manual||null;build();
       if(cols===r.cols&&rows===r.rows)aplica();else $('#fname').textContent=r.fname||''}
       catch(_){}finally{restaurando=false;origem='foto';montando(false);rascunho()}};
@@ -1006,7 +1036,7 @@ if(!restaurar())loadSource(demoImage());
 // ===== Tour: passo a passo do app =====
 const TOUR=[
  {el:'#drop',t:'1. Escolha a foto',p:'Toque aqui e escolha a foto do seu bichinho, de uma pessoa ou um desenho. Pode ser do celular. Já vem uma foto de exemplo para você testar.'},
- {el:'#partbox',t:'2. Qual parte da foto?',p:'O app pega só o principal da foto. Se quiser só o rosto, por exemplo, é só arrastar o dedo em cima da foto.'},
+ {el:'#partbox',t:'2. Qual parte da foto?',p:'O quadrado mostra a parte da foto que vira gráfico. Puxe os cantinhos para ajustar, igual no Google Lens. Se quiser, use "Foto toda".'},
  {el:'.size',t:'3. Tamanho e agulha',p:'Diga o tamanho que a peça vai ter (em cm) e qual agulha você usa. O app calcula quantos pontos o gráfico precisa ter.'},
  {el:'#k',up:'.f',t:'4. Quantas cores',p:'Escolha quantas cores de linha você quer usar. Menos cores deixam o trabalho mais fácil.'},
  {el:'#cl',up:'.f',t:'5. Pontinhos soltos',p:'Tira aqueles pontinhos sozinhos de uma cor no meio da outra, que dão trabalho para fazer.'},
