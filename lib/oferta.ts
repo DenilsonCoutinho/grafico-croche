@@ -1,7 +1,7 @@
 // Oferta de lançamento por visitante: cada pessoa tem MINUTOS para comprar pelo preço de lançamento.
 // A contagem fica guardada no navegador dela: atualizar a página não reinicia.
 // Quando zera, a página mostra o preço cheio e os botões levam ao checkout do preço cheio.
-export const MINUTOS = 6;
+export const MINUTOS = 15;
 export const PRECO_LANCAMENTO = "R$ 39,90";
 export const PRECO_CHEIO = "R$ 59,90";
 export const VALOR_LANCAMENTO = 39.9;

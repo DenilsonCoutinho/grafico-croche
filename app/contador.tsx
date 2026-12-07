@@ -2,18 +2,20 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { MINUTOS, PRECO_LANCAMENTO, PRECO_CHEIO, CHECKOUT_LANCAMENTO, CHECKOUT_CHEIO, DESCONTO } from "@/lib/oferta";
 
-const CHAVE = "dc-oferta-inicio";
+// Trocar a versão faz o relógio recomeçar para todo mundo (v2 = 15 minutos, 07/12/2026).
+const CHAVE = "dc-oferta-inicio-v2";
+const COOKIE = "dc_oferta2";
 const DURACAO = MINUTOS * 60 * 1000;
 
 // Momento em que a pessoa entrou pela primeira vez (guardado no navegador e num cookie).
 function inicio(): number {
   let v = 0;
   try { v = Number(localStorage.getItem(CHAVE)) || 0; } catch {}
-  if (!v) { const m = document.cookie.match(/(?:^|; )dc_oferta=(\d+)/); if (m) v = Number(m[1]); }
+  if (!v) { const m = document.cookie.match(new RegExp("(?:^|; )" + COOKIE + "=(\\d+)")); if (m) v = Number(m[1]); }
   if (!v || v > Date.now()) {
     v = Date.now();
     try { localStorage.setItem(CHAVE, String(v)); } catch {}
-    document.cookie = `dc_oferta=${v}; max-age=31536000; path=/; samesite=lax`;
+    document.cookie = `${COOKIE}=${v}; max-age=31536000; path=/; samesite=lax`;
   }
   return v;
 }
