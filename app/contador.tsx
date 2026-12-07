@@ -56,13 +56,13 @@ export function Contador({ onde }: { onde: "topo" | "final" | "faixa" }) {
   if (onde === "faixa") {
     return o.ativa ? (
       <a className={`faixa-preco${s <= 60 ? " urgente" : ""}`} href={o.checkout}>
-        <span className="so-pc"><strong>Preço de lançamento: {PRECO_LANCAMENTO}, pagamento único.</strong> Vale por mais</span>
-        <span className="so-cel"><strong>{PRECO_LANCAMENTO}, pagamento único,</strong> por mais</span>
+        <span className="so-pc">Essa oferta de <strong>{PRECO_LANCAMENTO}, pagamento único,</strong> expira em</span>
+        <span className="so-cel">Essa oferta de <strong>{PRECO_LANCAMENTO}</strong> expira em</span>
         <b role="timer">{mmss(s)}</b>
         <span className="faixa-depois so-pc">Depois, o app passa a custar {PRECO_CHEIO}.</span>
       </a>
     ) : (
-      <div className="faixa-preco fim"><span>Seu desconto acabou. Agora o app custa {PRECO_CHEIO}.</span></div>
+      <div className="faixa-preco fim"><span>Essa oferta expirou. Agora o app custa {PRECO_CHEIO}.</span></div>
     );
   }
   if (!o.ativa) return null;
