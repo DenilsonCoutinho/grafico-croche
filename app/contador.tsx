@@ -54,8 +54,10 @@ export function Contador({ onde }: { onde: "topo" | "final" | "faixa" }) {
   if (onde === "faixa") {
     return o.ativa ? (
       <a className={`faixa-preco${s <= 60 ? " urgente" : ""}`} href={o.checkout}>
-        <span><em>{DESCONTO}% OFF</em> Últimos minutos por {PRECO_LANCAMENTO}. Depois, {PRECO_CHEIO}.</span>
+        <span className="so-pc"><strong>Preço de lançamento: {PRECO_LANCAMENTO}, pagamento único.</strong> Vale por mais</span>
+        <span className="so-cel"><strong>{PRECO_LANCAMENTO}, pagamento único,</strong> por mais</span>
         <b role="timer">{mmss(s)}</b>
+        <span className="faixa-depois so-pc">Depois, o app passa a custar {PRECO_CHEIO}.</span>
       </a>
     ) : (
       <div className="faixa-preco fim"><span>Seu desconto acabou. Agora o app custa {PRECO_CHEIO}.</span></div>
@@ -70,7 +72,8 @@ export function Contador({ onde }: { onde: "topo" | "final" | "faixa" }) {
         <p className="alarme-relogio" role="timer" aria-label={`Faltam ${Math.floor(s / 60)} minutos e ${s % 60} segundos`}>{mmss(s)}</p>
         <div className="alarme-barra" aria-hidden="true"><span style={{ width: `${resta}%` }} /></div>
         <p className="alarme-preco">De <s>{PRECO_CHEIO}</s> por <b>{PRECO_LANCAMENTO}</b></p>
-        <p className="alarme-nota">Quando o relógio zerar, o preço passa para {PRECO_CHEIO}.</p>
+        <p className="alarme-unico">Pagamento único. Sem mensalidade.</p>
+        <p className="alarme-nota">Quando o relógio zerar, o app passa a custar {PRECO_CHEIO} para quem comprar depois.</p>
       </div>
     </div>
   );

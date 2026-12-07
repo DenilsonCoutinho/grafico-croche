@@ -131,3 +131,10 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .alarme .alarme-nota{margin:8px 0 0;max-width:none;font-size:14px;line-height:1.4;color:#6b4a5a}
 @media(prefers-reduced-motion:no-preference){.alarme-topo i{animation:pisca 1s steps(2) infinite}.alarme.urgente .alarme-relogio{animation:pulsa 1s ease-in-out infinite}}
 @keyframes pisca{50%{opacity:.15}}
+
+.faixa-preco strong{font-weight:700}
+.faixa-depois{opacity:.92;font-weight:500}
+.alarme .alarme-unico{margin:6px 0 0;max-width:none;font-size:15px;font-weight:700;color:#2b1030}
+.faixa-preco .so-cel{display:none}
+@media(max-width:560px){.faixa-preco{font-size:15px;gap:6px;flex-wrap:nowrap;padding:9px 12px}.faixa-preco .so-pc{display:none}.faixa-preco .so-cel{display:inline}}
+@media(max-width:380px){.faixa-preco{font-size:13.5px;gap:5px;padding:9px 8px}.faixa-preco b{font-size:17px;padding:3px 7px}}
