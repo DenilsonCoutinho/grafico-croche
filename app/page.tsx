@@ -3,6 +3,8 @@ import { Contador, LinkCompra, Preco } from "./contador";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
+  { src: "/exemplos/gato-feito-com-o-app.jpg", w: 720, h: 900, titulo: "Feito com o app", texto: "Esse gato saiu do gráfico do Desenho em Crochê: 145 pontos de largura e 5 cores de linha." },
+  { src: "/exemplos/cachorro-feito-com-o-app.jpg", w: 676, h: 900, titulo: "O pet correndo no parque", texto: "A foto do cachorrinho virou tapete, com o verde do fundo e a linguinha de fora. Feito com o app." },
   { src: "/exemplos/foto-do-netinho.jpg", w: 720, h: 900, titulo: "Foto do netinho ou da netinha", texto: "Aquele sorriso do bebê virando tapete ou quadro, com os tons da pele, do cabelo e da roupa. Imagem ilustrativa." },
   { src: "/exemplos/cachorro-deitado.jpg", w: 676, h: 900, titulo: "Retrato do seu pet", texto: "Uma foto do cachorro vira quadro, com orelhas, focinho e patinhas." },
   { src: "/exemplos/cachorro-com-nome.jpg", w: 640, h: 853, titulo: "Pet com o nome", texto: "O retrato e o nome do bichinho embaixo, com um coração." },
