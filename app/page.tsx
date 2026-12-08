@@ -1,5 +1,6 @@
 import { Rastreio } from "./rastreio";
 import { Contador, LinkCompra, Preco } from "./contador";
+import { VideoComo } from "./video-como";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -82,6 +83,7 @@ export default function Inicio() {
       <section className="secao suave">
         <div className="wrap">
           <h2>Como funciona</h2>
+          <VideoComo />
           <div className="passos">
             <div className="passo"><b>1. Escolha a foto</b>Foto do netinho, da família, do seu pet ou um desenho.</div>
             <div className="passo"><b>2. Diga o tamanho</b>Largura em cm e a agulha. O app calcula os pontos para linha de amigurumi.</div>

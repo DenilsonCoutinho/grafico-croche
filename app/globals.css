@@ -139,3 +139,14 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:560px){.faixa-preco{font-size:15px;gap:6px;flex-wrap:nowrap;padding:9px 12px}.faixa-preco .so-pc{display:none}.faixa-preco .so-cel{display:inline}}
 @media(max-width:380px){.faixa-preco{font-size:13.5px;gap:5px;padding:9px 8px}.faixa-preco b{font-size:17px;padding:3px 7px}}
 .faixa-preco b{display:inline-block;text-decoration:none}
+
+.como-video{max-width:340px;margin:20px auto 28px;text-align:center}
+.como-player{border-radius:28px;overflow:hidden;background:#1a1220;box-shadow:0 18px 50px rgba(42,24,48,.28);aspect-ratio:9/16;
+  --plyr-color-main:#c93a64;--plyr-video-background:#1a1220;--plyr-control-radius:12px;--plyr-video-control-background-hover:#c93a64;
+  --plyr-control-icon-size:20px;--plyr-range-thumb-height:16px;--plyr-range-track-height:6px;--plyr-font-family:Inter,system-ui,sans-serif}
+.como-player video{display:block;width:100%;height:100%}
+.como-player .plyr{height:100%;border-radius:28px}
+.como-player .plyr__control--overlaid{padding:26px;background:#c93a64;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.como-player .plyr__control--overlaid svg{width:28px;height:28px}
+.como-player .plyr__control--overlaid:hover{background:#a82a50}
+.como-video p{margin:12px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
