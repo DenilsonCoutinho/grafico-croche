@@ -150,3 +150,31 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .como-player .plyr__control--overlaid svg{width:28px;height:28px}
 .como-player .plyr__control--overlaid:hover{background:#a82a50}
 .como-video p{margin:12px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
+
+.vsl-grade{display:grid;gap:18px;grid-template-areas:"t" "v" "a"}
+.vsl-titulo{grid-area:t;text-align:center}
+.vsl-video{grid-area:v;width:100%;max-width:360px;margin:0 auto}
+.vsl-acao{grid-area:a}
+.vsl-acao>p:first-child{display:none}
+.vsl-quadro{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:9/16;background:#1a1220;box-shadow:0 22px 60px rgba(40,0,20,.45);border:4px solid rgba(255,255,255,.9);
+  --plyr-color-main:#c93a64;--plyr-video-background:#1a1220;--plyr-range-track-height:6px;--plyr-range-thumb-height:16px}
+.vsl-quadro video{display:block;width:100%;height:100%;object-fit:cover}
+.vsl-quadro .plyr{height:100%}
+.vsl-ouvir{position:absolute;left:50%;top:50%;min-width:230px;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;padding:20px 26px;border:0;border-radius:22px;background:rgba(201,58,100,.94);color:#fff;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.4);font-family:inherit;animation:vslpulsa 1.6s ease-in-out infinite}
+.vsl-ouvir b{font:600 20px Fredoka,sans-serif}
+.vsl-ouvir small{font-size:16px;opacity:.95}
+.vsl-ico{width:58px;height:58px;border-radius:50%;background:#fff;color:#c93a64;display:grid;place-items:center}
+@keyframes vslpulsa{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.vsl-ouvir{animation:none}}
+@media (min-width:900px){
+  .vsl-grade{grid-template-columns:1fr 380px;grid-template-areas:"t v" "a v";column-gap:56px;align-items:start}
+  .vsl-titulo{text-align:left;align-self:end}
+  .vsl-acao>p:first-child{display:block}
+}
+@media (max-width:899px){.vsl .acoes{margin-top:6px}.vsl .preco,.vsl-acao{text-align:center}}
+
+.vsl-duvida{font:600 clamp(24px,5vw,34px)/1.15 Fredoka,sans-serif!important;margin:0!important;max-width:none!important;opacity:.95}
+.vsl-titulo h1{font-size:clamp(30px,6.4vw,50px);line-height:1.1;margin-top:6px}
+.vsl-titulo h1 span{color:#ffd65c;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.vsl-sub{font-size:16px!important;line-height:1.5;margin:12px auto 0!important;max-width:46ch!important;opacity:.95}
+@media (min-width:900px){.vsl-sub{margin-left:0!important;font-size:18px!important}}

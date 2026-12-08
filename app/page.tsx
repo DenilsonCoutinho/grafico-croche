@@ -1,6 +1,6 @@
 import { Rastreio } from "./rastreio";
 import { Contador, LinkCompra, Preco } from "./contador";
-import { VideoComo } from "./video-como";
+import { VideoVsl } from "./video-vsl";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -37,16 +37,22 @@ export default function Inicio() {
     <main className="inicio">
       <Rastreio />
       <Contador onde="faixa" />
-      <header className="topo">
-        <div className="wrap">
-          <h1>Sua foto vira gráfico de crochê</h1>
-          <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
-          <div className="acoes">
-            <LinkCompra className="botao forte">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
-            <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
+      <header className="topo vsl">
+        <div className="wrap vsl-grade">
+          <div className="vsl-titulo">
+            <p className="vsl-duvida">“Será que funciona mesmo?”</p>
+            <h1>Dê o play e veja <span>uma foto virar gráfico de crochê</span></h1>
+            <p className="vsl-sub">Sem saber desenhar e sem contar quadradinho: você escolhe a foto, o app monta o gráfico e a receita carreira por carreira. No vídeo, você vê tudo acontecendo, do começo ao fim.</p>
           </div>
-          <p className="preco"><Preco /> · pagamento único · gráficos ilimitados</p>
-          <Contador onde="topo" />
+          <VideoVsl />
+          <div className="vsl-acao">
+            <div className="acoes">
+              <LinkCompra className="botao forte">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
+              <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
+            </div>
+            <p className="preco"><Preco /> · pagamento único · gráficos ilimitados</p>
+            <Contador onde="topo" />
+          </div>
         </div>
       </header>
 
@@ -83,7 +89,6 @@ export default function Inicio() {
       <section className="secao suave">
         <div className="wrap">
           <h2>Como funciona</h2>
-          <VideoComo />
           <div className="passos">
             <div className="passo"><b>1. Escolha a foto</b>Foto do netinho, da família, do seu pet ou um desenho.</div>
             <div className="passo"><b>2. Diga o tamanho</b>Largura em cm e a agulha. O app calcula os pontos para linha de amigurumi.</div>
