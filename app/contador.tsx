@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore, type ReactNode } from "react";
-import { MINUTOS, PRECO_LANCAMENTO, PRECO_CHEIO, CHECKOUT_LANCAMENTO, CHECKOUT_CHEIO, DESCONTO } from "@/lib/oferta";
+import { MINUTOS, PRECO_LANCAMENTO, PRECO_CHEIO, PARCELA_LANCAMENTO, PARCELA_CHEIO, CHECKOUT_LANCAMENTO, CHECKOUT_CHEIO, DESCONTO } from "@/lib/oferta";
 
 // Trocar a versão faz o relógio recomeçar para todo mundo (v3 = 7 minutos e R$ 49,90, 09/12/2026).
 const CHAVE = "dc-oferta-inicio-v3";
@@ -38,10 +38,11 @@ function useRestante(): number {
 export function useOferta() {
   const r = useRestante();
   const ativa = r !== 0;
-  return { restante: r, ativa, preco: ativa ? PRECO_LANCAMENTO : PRECO_CHEIO, checkout: ativa ? CHECKOUT_LANCAMENTO : CHECKOUT_CHEIO };
+  return { restante: r, ativa, preco: ativa ? PRECO_LANCAMENTO : PRECO_CHEIO, parcela: ativa ? PARCELA_LANCAMENTO : PARCELA_CHEIO, checkout: ativa ? CHECKOUT_LANCAMENTO : CHECKOUT_CHEIO };
 }
 
 export function Preco() { return <>{useOferta().preco}</>; }
+export function Parcela() { return <>{useOferta().parcela}</>; }
 
 export function LinkCompra({ className, children }: { className?: string; children: ReactNode }) {
   const o = useOferta();
@@ -73,8 +74,9 @@ export function Contador({ onde }: { onde: "topo" | "final" | "faixa" }) {
       <div className="alarme-corpo">
         <p className="alarme-relogio" role="timer" aria-label={`Faltam ${Math.floor(s / 60)} minutos e ${s % 60} segundos`}>{mmss(s)}</p>
         <div className="alarme-barra" aria-hidden="true"><span style={{ width: `${resta}%` }} /></div>
-        <p className="alarme-preco">De <s>{PRECO_CHEIO}</s> por <b>{PRECO_LANCAMENTO}</b></p>
-        <p className="alarme-unico">Pagamento único. Sem mensalidade.</p>
+        <p className="alarme-preco">De <s>{PRECO_CHEIO}</s> por</p>
+        <p className="alarme-parcela">{PARCELA_LANCAMENTO}</p>
+        <p className="alarme-unico">ou {PRECO_LANCAMENTO} à vista · pagamento único, sem mensalidade</p>
         <p className="alarme-nota">Quando o relógio zerar, o app passa a custar {PRECO_CHEIO} para quem comprar depois.</p>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { Rastreio } from "./rastreio";
-import { Contador, LinkCompra, Preco } from "./contador";
+import { Contador, LinkCompra, Parcela, Preco } from "./contador";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -46,7 +46,7 @@ export default function Inicio() {
             <LinkCompra className="botao forte">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
             <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
           </div>
-          <p className="preco"><Preco /> · pagamento único · gráficos ilimitados</p>
+          <p className="preco"><b><Parcela /></b> ou <Preco /> à vista · gráficos ilimitados</p>
           <Contador onde="topo" />
         </div>
       </header>
@@ -104,7 +104,7 @@ export default function Inicio() {
       <section className="secao suave">
         <div className="wrap chamada">
           <h2>Comece hoje</h2>
-          <p className="valor"><strong><Preco /></strong> pagamento único</p>
+          <p className="valor"><strong><Parcela /></strong> ou <Preco /> à vista, pagamento único</p>
           <p>Sem mensalidade. Gráficos ilimitados. 7 dias de garantia.</p>
           <Contador onde="final" />
           <LinkCompra className="botao grande">Quero o meu por <Preco /> <span aria-hidden="true">→</span></LinkCompra>

@@ -139,3 +139,6 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:560px){.faixa-preco{font-size:15px;gap:6px;flex-wrap:nowrap;padding:9px 12px}.faixa-preco .so-pc{display:none}.faixa-preco .so-cel{display:inline}}
 @media(max-width:380px){.faixa-preco{font-size:13.5px;gap:5px;padding:9px 8px}.faixa-preco b{font-size:17px;padding:3px 7px}}
 .faixa-preco b{display:inline-block;text-decoration:none}
+
+.alarme .alarme-parcela{margin:2px 0 0;max-width:none;font:700 40px/1.05 Fredoka,Inter,sans-serif;color:#d0103a}
+.preco b{font-weight:700}
