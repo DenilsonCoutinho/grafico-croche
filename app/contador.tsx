@@ -2,9 +2,9 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { MINUTOS, PRECO_LANCAMENTO, PRECO_CHEIO, CHECKOUT_LANCAMENTO, CHECKOUT_CHEIO, DESCONTO } from "@/lib/oferta";
 
-// Trocar a versão faz o relógio recomeçar para todo mundo (v2 = 15 minutos, 07/12/2026).
-const CHAVE = "dc-oferta-inicio-v2";
-const COOKIE = "dc_oferta2";
+// Trocar a versão faz o relógio recomeçar para todo mundo (v3 = 7 minutos e R$ 49,90, 09/12/2026).
+const CHAVE = "dc-oferta-inicio-v3";
+const COOKIE = "dc_oferta3";
 const DURACAO = MINUTOS * 60 * 1000;
 
 // Momento em que a pessoa entrou pela primeira vez (guardado no navegador e num cookie).
