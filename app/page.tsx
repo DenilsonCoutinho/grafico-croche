@@ -40,6 +40,7 @@ export default function Inicio() {
       <Contador onde="faixa" />
       <header className="topo">
         <div className="wrap">
+          <a className="marca" href="/" aria-label="Desenho em Crochê, página inicial"><img src="/icon.svg" width={44} height={44} alt="" />Desenho em Crochê</a>
           <h1>Sua foto vira gráfico de crochê</h1>
           <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
           <div className="acoes">
@@ -122,7 +123,7 @@ export default function Inicio() {
         </div>
       </section>
 
-      <footer className="rodape"><div className="wrap">Desenho em Crochê · <a href="/entrar">Entrar</a></div></footer>
+      <footer className="rodape"><div className="wrap"><img src="/icon.svg" width={22} height={22} alt="" className="rodape-ico" />Desenho em Crochê · <a href="/entrar">Entrar</a></div></footer>
     </main>
   );
 }

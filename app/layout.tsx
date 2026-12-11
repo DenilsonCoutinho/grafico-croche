@@ -7,6 +7,7 @@ import "@fontsource/inter/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.desenhoemcroche.com"),
   title: process.env.NEXT_PUBLIC_APP_NAME || "Gráfico de Crochê",
   description: "Transforme qualquer foto ou desenho num gráfico de crochê pronto para fazer.",
   icons: {
@@ -17,6 +18,20 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
+  // Prévia do link (WhatsApp, Instagram, Facebook): a imagem vem de app/opengraph-image.jpg
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: "Desenho em Crochê",
+    title: "Desenho em Crochê: sua foto vira gráfico de crochê",
+    description: "O app monta o gráfico e a receita carreira por carreira. Gráficos ilimitados.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Desenho em Crochê: sua foto vira gráfico de crochê",
+    description: "O app monta o gráfico e a receita carreira por carreira. Gráficos ilimitados.",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -142,3 +142,6 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 
 .alarme .alarme-parcela{margin:2px 0 0;max-width:none;font:700 40px/1.05 Fredoka,Inter,sans-serif;color:#d0103a}
 .preco b{font-weight:700}
+
+.marca{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 22px/1 Fredoka,sans-serif;margin-bottom:18px}.marca img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.rodape-ico{vertical-align:-5px;margin-right:8px;border-radius:6px}
