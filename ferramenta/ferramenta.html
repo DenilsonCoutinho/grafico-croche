@@ -1070,10 +1070,26 @@ function pdfGrafico(){
   for(const o of instr()){const lin=doc.splitTextToSize('Carr. '+o.k+(o.dir==='←'?' (da direita)':' (da esquerda)')+':  '+o.runs.map(([v,m])=>m+' '+LET[v]).join(', '),PW-2*M);
     if(y+lin.length*4.6>PH-M){doc.addPage();y=M+4}doc.text(lin,M,y);y+=lin.length*4.6+1.4}
   const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140,140,140);doc.text(nome.slice(0,50)+'  ·  página '+i+' de '+pages,M,PH-6)}
-  doc.save((nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim()||'grafico')+'.pdf');
+  return {doc,arq:(nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim()||'grafico')+'.pdf',nome};
 }
-$('#pdf').addEventListener('click',()=>{if(!grid)return;const b=$('#pdf');carregando(b,true,'Montando PDF...');
-  setTimeout(()=>{try{if(pdfGrafico()!==false)msg('PDF pronto. Veja nos seus downloads.','ok')}catch(_){msg('Não deu para montar o PDF. Tente de novo.','erro')}finally{carregando(b,false)}},40)});
+// No celular (e no app instalado na tela inicial) o download comum não funciona: usamos o menu de compartilhar do aparelho.
+const ehCelular=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let pdfPendente=null;const PDF_TXT=$('#pdf').textContent;
+async function entregarPdf(r){
+  const blob=r.doc.output('blob'),file=new File([blob],r.arq,{type:'application/pdf'});
+  if(ehCelular&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:r.nome});pdfPendente=null;$('#pdf').textContent=PDF_TXT;msg('Escolha "Salvar em Arquivos", imprimir ou enviar pelo WhatsApp.','ok');return}
+    catch(e){if(e&&e.name==='AbortError'){pdfPendente=null;$('#pdf').textContent=PDF_TXT;return}
+      if(e&&e.name==='NotAllowedError'){pdfPendente=r;$('#pdf').textContent='Toque para salvar o PDF';msg('O PDF está pronto. Toque de novo no botão para salvar.','ok');return}}
+  }
+  if(ehCelular){const url=URL.createObjectURL(blob);const w=window.open(url,'_blank');if(w){msg('O PDF abriu em outra aba. Use o botão de compartilhar para salvar.','ok');setTimeout(()=>URL.revokeObjectURL(url),60000);return}}
+  r.doc.save(r.arq);msg('PDF pronto. Veja nos seus downloads.','ok');
+}
+$('#pdf').addEventListener('click',()=>{if(!grid)return;const b=$('#pdf');
+  if(pdfPendente){const r=pdfPendente;pdfPendente=null;entregarPdf(r);return}
+  carregando(b,true,'Montando PDF...');
+  setTimeout(async()=>{let r=null;try{r=pdfGrafico()}catch(_){msg('Não deu para montar o PDF. Tente de novo.','erro')}finally{carregando(b,false)}
+    if(r)try{await entregarPdf(r)}catch(_){msg('Não deu para salvar o PDF. Tente de novo.','erro')}},40)});
 lista();
 const setZoom=z=>{zoom=Math.max(0.3,Math.min(4,z));drawGrid()};
 $('#zo').addEventListener('click',()=>setZoom(zoom/1.25));$('#zi').addEventListener('click',()=>setZoom(zoom*1.25));$('#zf').addEventListener('click',()=>setZoom(1));
