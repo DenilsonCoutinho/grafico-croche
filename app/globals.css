@@ -145,3 +145,25 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 
 .marca{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 22px/1 Fredoka,sans-serif;margin-bottom:18px}.marca img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 .rodape-ico{vertical-align:-5px;margin-right:8px;border-radius:6px}
+
+/* foto do topo: o gráfico do app e a peça pronta */
+.prova{margin:18px 0 0;max-width:460px}
+.prova-trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}
+.prova-trilho::-webkit-scrollbar{display:none}
+.prova-foto{flex:0 0 100%;margin:0;scroll-snap-align:start;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(60,0,25,.35);cursor:zoom-in}
+.prova-foto img{display:block;width:100%;height:auto}
+.prova-pontos{display:flex;justify-content:center;gap:4px;margin-top:6px}
+.prova-pontos button{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.prova-pontos button::before{content:"";width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.5);transition:width .25s,background .25s}
+.prova-pontos button[aria-current=true]::before{width:22px;background:#fff}
+@media(prefers-reduced-motion:reduce){.prova-pontos button::before{transition:none}}
+.prova-pontos button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.garantias{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.garantias li{display:flex;align-items:center;gap:6px}
+.garantias li::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.5L12 5.4' fill='none' stroke='%23a82a50' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.exemplo img{cursor:zoom-in}
+.ampliada{position:fixed;inset:0;z-index:100;background:rgba(20,8,18,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 16px;gap:12px}
+.ampliada img{max-width:100%;max-height:calc(100dvh - 140px);width:auto;height:auto;border-radius:12px;cursor:default}
+.ampliada p{margin:0;max-width:60ch;color:#f3e9f0;font-size:15px;text-align:center}
+.ampliada-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.ampliada-x:focus-visible{outline:2px solid #fff;outline-offset:2px}

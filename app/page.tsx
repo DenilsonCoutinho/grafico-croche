@@ -1,5 +1,7 @@
 import { Rastreio } from "./rastreio";
 import { Contador, LinkCompra, Parcela, Preco } from "./contador";
+import { Ampliar } from "./ampliar";
+import { Prova } from "./prova";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -42,12 +44,18 @@ export default function Inicio() {
         <div className="wrap">
           <a className="marca" href="/" aria-label="Desenho em Crochê, página inicial"><img src="/icon.svg" width={44} height={44} alt="" />Desenho em Crochê</a>
           <h1>Sua foto vira gráfico de crochê</h1>
+          <Prova />
           <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
           <div className="acoes">
             <LinkCompra className="botao forte">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
             <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
           </div>
           <p className="preco"><b><Parcela /></b> ou <Preco /> à vista · gráficos ilimitados</p>
+          <ul className="garantias">
+            <li>Acesso na hora, no seu e-mail</li>
+            <li>Paga uma vez, sem mensalidade</li>
+            <li>7 dias de garantia</li>
+          </ul>
           <Contador onde="topo" />
         </div>
       </header>
@@ -66,7 +74,7 @@ export default function Inicio() {
         <div className="wrap">
           <h2>O que dá para fazer</h2>
           <p className="sub">Peças em tapeçaria de crochê feitas a partir de um gráfico. Cada quadradinho do gráfico vira um ponto.</p>
-          <div className="exemplos">
+          <div className="exemplos" data-ampliar>
             {EXEMPLOS.map((e) => (
               <figure key={e.src} className="exemplo">
                 <img src={e.src} width={e.w} height={e.h} alt={`${e.titulo}: ${e.texto}`} loading="lazy" />
@@ -102,16 +110,6 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="secao suave">
-        <div className="wrap chamada">
-          <h2>Comece hoje</h2>
-          <p className="valor"><strong><Parcela /></strong> ou <Preco /> à vista, pagamento único</p>
-          <p>Sem mensalidade. Gráficos ilimitados. 7 dias de garantia.</p>
-          <Contador onde="final" />
-          <LinkCompra className="botao grande">Quero o meu por <Preco /> <span aria-hidden="true">→</span></LinkCompra>
-        </div>
-      </section>
-
       <section className="secao">
         <div className="wrap">
           <h2>Perguntas</h2>
@@ -123,6 +121,18 @@ export default function Inicio() {
         </div>
       </section>
 
+      <section className="secao suave">
+        <div className="wrap chamada">
+          <h2>Comece hoje</h2>
+          <p className="valor"><strong><Parcela /></strong> ou <Preco /> à vista, pagamento único</p>
+          <p>Sem mensalidade. Gráficos ilimitados. 7 dias de garantia.</p>
+          <Contador onde="final" />
+          <LinkCompra className="botao grande">Quero o meu por <Preco /> <span aria-hidden="true">→</span></LinkCompra>
+        </div>
+      </section>
+
+
+      <Ampliar />
       <footer className="rodape"><div className="wrap"><img src="/icon.svg" width={22} height={22} alt="" className="rodape-ico" />Desenho em Crochê · <a href="/entrar">Entrar</a></div></footer>
     </main>
   );
