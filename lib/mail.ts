@@ -40,3 +40,25 @@ export async function enviarCriarSenha(email: string, url: string, primeiraVez: 
   });
   if (error) throw new Error(`Resend: ${error.message}`);
 }
+
+// Para onde vão as mensagens do formulário "Ajuda" do app
+export const SUPORTE_EMAIL = process.env.SUPORTE_EMAIL || "souzakailannesc@gmail.com";
+
+export async function enviarSuporte(nome: string, email: string, mensagem: string, emailConta: string) {
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#2a1830">
+  <p><b>Nome:</b> ${esc(nome)}<br><b>E-mail:</b> ${esc(email)}<br><b>Conta no app:</b> ${esc(emailConta)}</p>
+  <p style="white-space:pre-wrap;background:#fbe6ed;padding:14px;border-radius:10px">${esc(mensagem)}</p>
+  <p style="color:#6d5a70;font-size:13px">Para responder, é só clicar em Responder: vai direto para ${esc(email)}.</p></div>`;
+  if (!resend) {
+    console.log(`[suporte não enviado: falta RESEND_API_KEY] ${nome} <${email}>: ${mensagem}`);
+    return;
+  }
+  const { error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM || `${NOME_APP} <onboarding@resend.dev>`,
+    to: SUPORTE_EMAIL,
+    replyTo: email,
+    subject: `Dúvida no app: ${nome}`,
+    html,
+  });
+  if (error) throw new Error(`Resend: ${error.message}`);
+}
