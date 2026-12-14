@@ -42,7 +42,7 @@ export async function enviarCriarSenha(email: string, url: string, primeiraVez: 
 }
 
 // Para onde vão as mensagens do formulário "Ajuda" do app
-export const SUPORTE_EMAIL = process.env.SUPORTE_EMAIL || "souzakailannesc@gmail.com";
+export const SUPORTE_EMAIL = process.env.SUPORTE_EMAIL || "kairecursos@gmail.com";
 
 export async function enviarSuporte(nome: string, email: string, mensagem: string, emailConta: string) {
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#2a1830">
