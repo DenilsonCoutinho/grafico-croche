@@ -9,6 +9,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#c93a64">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Desenho em Crochê">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>/* Pixel da Meta */!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2312398592955906');fbq('track','PageView');</script>
 <script>/* Microsoft Clarity */(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zn2px2m88d");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -183,6 +187,14 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 .aula-mini i{width:26px;height:26px;border-radius:50%;background:var(--berry);color:#fff;display:grid;place-items:center;font-style:normal}
 @media(max-width:700px){.aula{grid-template-columns:minmax(0,1fr)}.aula-bts button{flex:1 1 100%}}
 #ajuda{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:6px 12px;font:600 14px/1 inherit;cursor:pointer;min-height:0}
+.instalar{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}.instalar[hidden]{display:none}
+.instalar img{flex:none;width:40px;height:40px;border-radius:10px}
+.instalar p{flex:1;margin:0;font-size:15px;line-height:1.35}.instalar p b{display:block;font-weight:600}
+.instalar .iadd{flex:none;min-height:42px;padding:0 16px;border:0;border-radius:99px;background:var(--berry);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.instalar .ix{flex:none;width:36px;height:36px;padding:0;min-height:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.scaixa ol.ipassos{margin:4px 0 18px;padding:0;list-style:none;counter-reset:p;max-height:none;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none}.scaixa ol.ipassos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:0;border:0;font-size:16px;line-height:1.45}
+.ipassos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--berry);color:#fff;font-weight:600;display:grid;place-items:center;font-size:15px}
+.ipassos svg{vertical-align:-4px}
 .smodal{position:fixed;inset:0;z-index:70;background:rgba(26,12,30,.6);display:grid;place-items:center;padding:16px}.smodal[hidden]{display:none}
 .scaixa{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .stopo{display:flex;align-items:flex-start;gap:12px}.stopo h3{flex:1;margin:0;font:600 21px/1.25 Fredoka,Inter,sans-serif}
@@ -206,6 +218,9 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 </head>
 <body>
 <nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="comousar">Como usar</button><button type="button" id="ajuda">Ajuda</button><button type="button" id="sair" class="lnk2">Sair</button></nav>
+<div class="instalar" id="instalar" hidden role="region" aria-label="Instalar o app"><img src="/icon-192.png" alt=""><p><b>Coloque o app na tela inicial</b>Abre com um toque, igual a um aplicativo.</p><button type="button" class="iadd" id="iadd">Adicionar</button><button type="button" class="ix" id="ix" aria-label="Agora não">×</button></div>
+<div class="smodal" id="imodal" hidden role="dialog" aria-modal="true" aria-labelledby="itit"><div class="scaixa"><div class="stopo"><h3 id="itit">Colocar na tela inicial</h3><button type="button" class="sfechar" id="ifechar" aria-label="Fechar">×</button></div>
+<ol class="ipassos" id="ipassos"></ol><button type="button" class="senviar" id="iok">Entendi</button></div></div>
 <header class="band top" data-view="fazer"><div class="in">
   <a class="marca" href="/" aria-label="Desenho em Crochê"><img src="/icon.svg" width="38" height="38" alt="">Desenho em Crochê</a>
   <h1>Foto em gráfico de crochê</h1>
@@ -1208,6 +1223,35 @@ $('#sform').addEventListener('submit',async e=>{e.preventDefault();
   $('#smsg').value='';$('#sform').hidden=true;$('#sok').hidden=false;$('#sok2').focus()}
  catch(err){toast(err.message||'Não foi possível enviar agora.','erro')}
  finally{bt.disabled=false;bt.textContent='Enviar mensagem'}});
+
+/* Instalar na tela inicial */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ android=/Android/.test(ua),cel=ios||android,instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+ dentroApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(ua),CH='dc-instalar-fechado';
+ let pedido=null,volta=null;
+ const fechadoRecente=()=>{try{return Date.now()-(+localStorage.getItem(CH)||0)<5*864e5}catch{return false}};
+ const mostrar=()=>{if(cel&&!instalado&&!fechadoRecente())$('#instalar').hidden=false};
+ const SHARE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+ const MENU='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+ function passos(){
+  if(dentroApp)return ['Toque nos três pontinhos ou no ícone de compartilhar, no canto da tela.',ios?'Escolha <b>Abrir no Safari</b> (ou "Abrir no navegador").':'Escolha <b>Abrir no Chrome</b> (ou "Abrir no navegador").','Entre no app e toque em <b>Adicionar</b> de novo.'];
+  if(ios)return ['Toque no botão de compartilhar '+SHARE+', na barra de baixo (ou de cima) do Safari.','Role a lista e toque em <b>Adicionar à Tela de Início</b>.','Toque em <b>Adicionar</b>. Pronto: o ícone aparece na tela do celular.'];
+  return ['Toque nos três pontinhos '+MENU+', no canto de cima do Chrome.','Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.','Confirme em <b>Instalar</b>. Pronto: o ícone aparece na tela do celular.'];
+ }
+ function abrirPassos(){volta=document.activeElement;$('#ipassos').innerHTML=passos().map(t=>'<li><span>'+t+'</span></li>').join('');$('#imodal').hidden=false;document.body.style.overflow='hidden';$('#iok').focus()}
+ function fecharPassos(){$('#imodal').hidden=true;document.body.style.overflow='';if(volta&&volta.focus)volta.focus({preventScroll:true})}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;mostrar()});
+ window.addEventListener('appinstalled',()=>{$('#instalar').hidden=true;pedido=null;toast('Pronto! O app está na tela inicial.')});
+ $('#iadd').addEventListener('click',async()=>{
+  if(pedido){pedido.prompt();const r=await pedido.userChoice.catch(()=>({}));pedido=null;if(r&&r.outcome==='accepted')$('#instalar').hidden=true;return}
+  abrirPassos()});
+ $('#ix').addEventListener('click',()=>{$('#instalar').hidden=true;try{localStorage.setItem(CH,Date.now())}catch{}});
+ $('#ifechar').addEventListener('click',fecharPassos);$('#iok').addEventListener('click',fecharPassos);
+ $('#imodal').addEventListener('click',e=>{if(e.target.id==='imodal')fecharPassos()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#imodal').hidden)fecharPassos()});
+ mostrar();
+}
 }
 </script>
 </body>
