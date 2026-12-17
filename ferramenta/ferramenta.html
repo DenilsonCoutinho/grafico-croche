@@ -195,6 +195,21 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 .scaixa ol.ipassos{margin:4px 0 18px;padding:0;list-style:none;counter-reset:p;max-height:none;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none}.scaixa ol.ipassos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:0;border:0;font-size:16px;line-height:1.45}
 .ipassos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--berry);color:#fff;font-weight:600;display:grid;place-items:center;font-size:15px}
 .ipassos svg{vertical-align:-4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opina{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(420px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(40,10,30,.28)}.opina[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.opina{animation:opsobe .35s ease-out}@keyframes opsobe{from{transform:translate(-50%,20px);opacity:0}}}
+.opina .otopo{display:flex;align-items:flex-start;gap:8px}.opina h3{flex:1;margin:2px 0 0;font:600 18px/1.3 Fredoka,Inter,sans-serif}
+.opina .ox{flex:none;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;margin:-4px -4px 0 0}
+.estrelas{display:flex;gap:4px;margin:10px 0 2px;border:0;padding:0}.estrelas legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.estrelas label{cursor:pointer;font-size:38px;line-height:1;color:var(--line);padding:2px;border-radius:8px;transition:transform .12s}
+.estrelas input{position:absolute;opacity:0;width:1px;height:1px}
+.estrelas label.on{color:#f2b01e}.estrelas input:focus-visible+span{outline:2px solid var(--berry);outline-offset:2px;border-radius:6px}
+.estrelas label:active{transform:scale(.9)}
+.onota{margin:0 0 8px;min-height:1.4em;font-size:14px;color:var(--muted)}
+.opina textarea{display:block;width:100%;min-height:84px;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px/1.4 Inter,sans-serif;resize:vertical;box-sizing:border-box}
+.opina textarea:focus{outline:2px solid var(--berry);outline-offset:1px;border-color:transparent}
+.opina .oenviar{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--berry);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}.opina .oenviar:disabled{opacity:.5;cursor:not-allowed}
+.opina .oobg{text-align:center;padding:6px 0 2px}.opina .oobg b{display:block;font:600 19px Fredoka,Inter,sans-serif;margin-bottom:4px}.opina .oobg p{margin:0;color:var(--muted)}
 .smodal{position:fixed;inset:0;z-index:70;background:rgba(26,12,30,.6);display:grid;place-items:center;padding:16px}.smodal[hidden]{display:none}
 .scaixa{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .stopo{display:flex;align-items:flex-start;gap:12px}.stopo h3{flex:1;margin:0;font:600 21px/1.25 Fredoka,Inter,sans-serif}
@@ -323,6 +338,12 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
   </div>
 </div></section>
 
+<section class="opina" id="opina" hidden aria-labelledby="otit"><div id="oform"><div class="otopo"><h3 id="otit">O que você está achando do app?</h3><button type="button" class="ox" id="ox" aria-label="Agora não">×</button></div>
+<fieldset class="estrelas" id="estrelas"><legend>Sua nota de 1 a 5</legend><label title="1 de 5"><input type="radio" name="nota" value="1" aria-label="1 de 5"><span aria-hidden="true">★</span></label><label title="2 de 5"><input type="radio" name="nota" value="2" aria-label="2 de 5"><span aria-hidden="true">★</span></label><label title="3 de 5"><input type="radio" name="nota" value="3" aria-label="3 de 5"><span aria-hidden="true">★</span></label><label title="4 de 5"><input type="radio" name="nota" value="4" aria-label="4 de 5"><span aria-hidden="true">★</span></label><label title="5 de 5"><input type="radio" name="nota" value="5" aria-label="5 de 5"><span aria-hidden="true">★</span></label></fieldset>
+<p class="onota" id="onota" aria-live="polite">Toque nas estrelas</p>
+<label for="ocom" class="sr">O que podemos melhorar?</label><textarea id="ocom" maxlength="2000" placeholder="O que podemos melhorar? (opcional)"></textarea>
+<button type="button" class="oenviar" id="oenviar" disabled>Enviar minha opinião</button></div>
+<div class="oobg" id="oobg" hidden><b>Obrigada pela sua opinião!</b><p>Ela ajuda a gente a deixar o app melhor.</p></div></section>
 <div class="smodal" id="smodal" hidden role="dialog" aria-modal="true" aria-labelledby="stit"><div class="scaixa"><div class="stopo"><h3 id="stit">Precisa de ajuda?</h3><button type="button" class="sfechar" id="sfechar" aria-label="Fechar">×</button></div>
 <form id="sform" novalidate><p>Mande sua dúvida que a gente responde no seu e-mail.</p>
 <label>Seu nome<input id="snome" name="nome" autocomplete="name" required maxlength="80"></label>
@@ -1014,7 +1035,7 @@ async function salvar(nome,btn){if(!grid)return;btn=btn||$('#sv');carregando(btn
   try{const body={nome,dados:dadosAtuais(),miniatura:miniatura()};
     if(currentId){await api('/api/graficos/'+currentId,{method:'PUT',body:JSON.stringify(body)})}
     else{const r=await api('/api/graficos',{method:'POST',body:JSON.stringify(body)});currentId=r.id}
-    currentNome=nome;$('#svbox').hidden=true;carregando(btn,false);markCurrent();msg('Gráfico salvo em "Meus gráficos".','ok')}catch(e){carregando(btn,false);if(e.message!=='login')msg(erroMsg(e,'Não deu para salvar agora. Tente de novo.'),'erro')}}
+    currentNome=nome;$('#svbox').hidden=true;carregando(btn,false);markCurrent();msg('Gráfico salvo em "Meus gráficos".','ok');document.dispatchEvent(new Event('dc:feito'))}catch(e){carregando(btn,false);if(e.message!=='login')msg(erroMsg(e,'Não deu para salvar agora. Tente de novo.'),'erro')}}
 function markCurrent(){document.querySelectorAll('.gcard').forEach(c=>c.classList.toggle('atual',c.dataset.id===currentId));$('#sv').textContent=currentId?'Salvar alterações':'Salvar gráfico'}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function lista(){if(!$('#lista .gcard'))$('#lista').innerHTML='<p class="hint carregando"><span class="gira" aria-hidden="true"></span>Carregando seus gráficos...</p>';
@@ -1112,6 +1133,7 @@ function pdfGrafico(){
 const ehCelular=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let pdfPendente=null;const PDF_TXT=$('#pdf').textContent;
 async function entregarPdf(r){
+  document.dispatchEvent(new Event('dc:feito'));
   const blob=r.doc.output('blob'),file=new File([blob],r.arq,{type:'application/pdf'});
   if(ehCelular&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:r.nome});pdfPendente=null;$('#pdf').textContent=PDF_TXT;msg('Escolha "Salvar em Arquivos", imprimir ou enviar pelo WhatsApp.','ok');return}
@@ -1251,6 +1273,25 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
  $('#imodal').addEventListener('click',e=>{if(e.target.id==='imodal')fecharPassos()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#imodal').hidden)fecharPassos()});
  mostrar();
+}
+
+/* Opinião: aparece depois que a pessoa salva um gráfico ou baixa o PDF */
+{const K='dc-opiniao',ler=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch{return{}}},gravar=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch{}};
+ const TXT=['','Não gostei','Pode melhorar','Mais ou menos','Gostei','Amei!'];let nota=0,timer=0;
+ function pode(){const o=ler();if(o.respondeu)return false;if((o.vezes||0)>=3)return false;if(o.fechou&&Date.now()-o.fechou<7*864e5)return false;return true}
+ function abrir(){if(!pode()||!$('#opina').hidden)return;if(!$('#smodal').hidden||!$('#imodal').hidden)return;const o=ler();o.vezes=(o.vezes||0)+1;gravar(o);$('#opina').hidden=false}
+ document.addEventListener('dc:feito',()=>{clearTimeout(timer);timer=setTimeout(abrir,4500)});
+ const pintar=n=>$('#estrelas').querySelectorAll('label').forEach((l,i)=>l.classList.toggle('on',i<n));
+ $('#estrelas').addEventListener('change',e=>{nota=+e.target.value;pintar(nota);$('#onota').textContent=TXT[nota];$('#oenviar').disabled=false;
+  $('#ocom').placeholder=nota>=4?'O que você mais gostou? E o que podemos melhorar? (opcional)':'O que podemos melhorar? (opcional)'});
+ $('#estrelas').addEventListener('mouseover',e=>{const l=e.target.closest('label');if(l)pintar([...$('#estrelas').children].indexOf(l))});
+ $('#estrelas').addEventListener('mouseleave',()=>pintar(nota));
+ $('#ox').addEventListener('click',()=>{$('#opina').hidden=true;const o=ler();o.fechou=Date.now();gravar(o)});
+ $('#oenviar').addEventListener('click',async()=>{if(!nota)return;const b=$('#oenviar');b.disabled=true;b.textContent='Enviando...';
+  try{const r=await fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nota,comentario:$('#ocom').value.trim()})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Não foi possível enviar agora.');
+   const o=ler();o.respondeu=Date.now();gravar(o);$('#oform').hidden=true;$('#oobg').hidden=false;setTimeout(()=>{$('#opina').hidden=true},3500)}
+  catch(err){toast(err.message||'Não foi possível enviar agora.','erro');b.disabled=false;b.textContent='Enviar minha opinião'}});
 }
 }
 </script>

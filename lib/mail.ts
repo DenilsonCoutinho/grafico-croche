@@ -62,3 +62,24 @@ export async function enviarSuporte(nome: string, email: string, mensagem: strin
   });
   if (error) throw new Error(`Resend: ${error.message}`);
 }
+
+export async function enviarFeedback(nota: number, comentario: string, nome: string, email: string) {
+  const estrelas = "★".repeat(nota) + "☆".repeat(5 - nota);
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#2a1830">
+  <p style="font-size:28px;color:#c93a64;margin:0 0 6px">${estrelas}</p>
+  <p style="margin:0 0 12px"><b>Nota:</b> ${nota} de 5<br><b>Cliente:</b> ${esc(nome || "-")} (${esc(email)})</p>
+  ${comentario ? `<p style="white-space:pre-wrap;background:#fbe6ed;padding:14px;border-radius:10px">${esc(comentario)}</p>` : `<p style="color:#6d5a70">Sem comentário.</p>`}
+  <p style="color:#6d5a70;font-size:13px">Clique em Responder para falar com a cliente.</p></div>`;
+  if (!resend) {
+    console.log(`[feedback não enviado: falta RESEND_API_KEY] ${nota}/5 ${email}: ${comentario}`);
+    return;
+  }
+  const { error } = await resend.emails.send({
+    from: process.env.EMAIL_FROM || `${NOME_APP} <onboarding@resend.dev>`,
+    to: SUPORTE_EMAIL,
+    replyTo: email,
+    subject: `Opinião sobre o app: ${estrelas} (${nome || email})`,
+    html,
+  });
+  if (error) throw new Error(`Resend: ${error.message}`);
+}
