@@ -5,7 +5,7 @@ export const MINUTOS = 7;
 export const PRECO_LANCAMENTO = "R$ 59,90";
 export const PRECO_CHEIO = "R$ 79,90";
 // Parcelado como a Kiwify mostra no checkout (com juros; parcela mínima de R$ 5). Atualizar se mudar o preço ou a taxa.
-export const PARCELA_LANCAMENTO = "12x de R$ 6,19";
+export const PARCELA_LANCAMENTO = "12x de R$ 6,20";
 export const PARCELA_CHEIO = "12x de R$ 8,26";
 export const VALOR_LANCAMENTO = 59.9;
 export const VALOR_CHEIO = 79.9;
