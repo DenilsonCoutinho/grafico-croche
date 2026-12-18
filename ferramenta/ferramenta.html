@@ -187,6 +187,10 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 .aula-mini i{width:26px;height:26px;border-radius:50%;background:var(--berry);color:#fff;display:grid;place-items:center;font-style:normal}
 @media(max-width:700px){.aula{grid-template-columns:minmax(0,1fr)}.aula-bts button{flex:1 1 100%}}
 #ajuda{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:6px 12px;font:600 14px/1 inherit;cursor:pointer;min-height:0}
+.dica-nitida{margin:12px 0 4px;padding:12px 14px 12px 14px;border-radius:12px;background:light-dark(#fff6d6,#3a2f12);border:1px solid light-dark(#f0d37a,#6b5520);color:var(--ink);font-size:15px;line-height:1.45}
+.dica-nitida>b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:4px}
+.dica-nitida>b::before{content:"";flex:none;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8860b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.dica-nitida ul{margin:0;padding-left:20px}.dica-nitida li{margin:3px 0}
 .instalar{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}.instalar[hidden]{display:none}
 .instalar img{flex:none;width:40px;height:40px;border-radius:10px}
 .instalar p{flex:1;margin:0;font-size:15px;line-height:1.35}.instalar p b{display:block;font-weight:600}
@@ -261,6 +265,10 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
       <img id="thumb" alt="Foto escolhida">
       <span><b>Escolher foto</b><small id="fname">Agora tem uma foto de exemplo. Também dá para arrastar a foto para cá.</small></span>
     </label>
+    <div class="dica-nitida" role="note"><b>Dica para o gráfico ficar nítido</b>
+      <ul><li><b>Mais pontos</b> na largura mostram mais detalhes, como olhos, boca e pelinhos. A peça fica maior.</li>
+      <li><b>Mais cores</b> de linha deixam o gráfico mais parecido com a foto, com sombra e brilho.</li>
+      <li>Use uma foto <b>bem iluminada</b>, de frente e com o fundo simples.</li></ul></div>
 
     <div class="f" id="partbox"><label class="step" for="fr">2. Qual parte da foto?</label>
       <div id="photoopts"><select id="fr" hidden aria-hidden="true" tabindex="-1"><option value="auto" selected>Só o principal</option><option value="full">A foto toda</option></select>
@@ -286,8 +294,9 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 
     <div class="f"><label for="w">Pontos na largura <output id="wo"></output></label>
       <div class="stepper"><button type="button" id="wm" aria-label="Um ponto a menos">−</button><input type="range" id="w" min="5" max="250" value="50"><button type="button" id="wp" aria-label="Um ponto a mais">+</button></div>
-      <small>Muda junto com o tamanho. Para uma peça pequena e nítida, use poucos pontos: um coração fica bom com 12 a 16.</small></div>
-    <div class="f"><label for="k">Quantas cores de linha <output id="ko"></output></label><input type="range" id="k" min="2" max="16" value="5"></div>
+      <small><b>Mais pontos = mais detalhe</b> (e uma peça maior). Muda junto com o tamanho. Só para desenhos simples e pequenos, como um coração, poucos pontos bastam: 12 a 16.</small></div>
+    <div class="f"><label for="k">Quantas cores de linha <output id="ko"></output></label><input type="range" id="k" min="2" max="16" value="5">
+      <small><b>Mais cores = mais parecido com a foto.</b> Menos cores deixam a peça mais fácil de fazer.</small></div>
     <div class="f"><label for="cl">Tirar pontinhos soltos <output id="clo"></output></label><input type="range" id="cl" min="0" max="3" value="2">
       <small>Pontinhos sozinhos de uma cor dão trabalho para fazer.</small></div>
 
@@ -422,20 +431,22 @@ const LUT=new Float32Array(256);for(let i=0;i<256;i++)LUT[i]=lin(i);
 const fL=y=>y>0.008856?116*Math.cbrt(y)-16:903.3*y;
 function pixL(src){if(src.L)return src.L;const d=src.d,n=src.w*src.h,L=new Float32Array(n);
   for(let i=0;i<n;i++)L[i]=fL(0.2126*LUT[d[i*4]]+0.7152*LUT[d[i*4+1]]+0.0722*LUT[d[i*4+2]]);return src.L=L}
-// cor média de cada ponto + "parte escura" (média dos 30% mais escuros), que preserva olhos pequenos
+// cor média de cada ponto + "parte escura" (média dos 30% mais escuros), que preserva olhos pequenos,
+// e "parte clara" (30% mais claros), que preserva o branco dos olhos e os dentes
 function sample(src,cr,cols,rows){
-  const n=cols*rows,labs=new Float32Array(n*3),dk=new Float32Array(n),d=src.d,PL=pixL(src),buf=[];
+  const n=cols*rows,labs=new Float32Array(n*3),dk=new Float32Array(n),lt=new Float32Array(n),lta=new Float32Array(n),ltb=new Float32Array(n),d=src.d,PL=pixL(src),buf=[];
   for(let r=0;r<rows;r++){
     const y0=cr.y+Math.floor(r*cr.h/rows),y1=Math.max(y0+1,cr.y+Math.floor((r+1)*cr.h/rows));
     for(let c=0;c<cols;c++){
       const x0=cr.x+Math.floor(c*cr.w/cols),x1=Math.max(x0+1,cr.x+Math.floor((c+1)*cr.w/cols));
       let R=0,G=0,B=0,k=0;buf.length=0;
-      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=y*src.w+x,i=p*4;R+=d[i];G+=d[i+1];B+=d[i+2];k++;buf.push(PL[p])}
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=y*src.w+x,i=p*4;R+=d[i];G+=d[i+1];B+=d[i+2];k++;buf.push(p)}
       const L=rgb2lab(R/k,G/k,B/k),j=(r*cols+c)*3;labs[j]=L[0];labs[j+1]=L[1];labs[j+2]=L[2];
-      buf.sort((a,b)=>a-b);const q=Math.max(1,Math.round(buf.length*0.3));let s=0;for(let t=0;t<q;t++)s+=buf[t];dk[r*cols+c]=s/q;
+      buf.sort((a,b)=>PL[a]-PL[b]);const q=Math.max(1,Math.round(buf.length*0.3));let s=0;for(let t=0;t<q;t++)s+=PL[buf[t]];dk[r*cols+c]=s/q;
+      let u0=0,u1=0,u2=0;for(let t=buf.length-q;t<buf.length;t++){const i=buf[t]*4;u0+=d[i];u1+=d[i+1];u2+=d[i+2]}const U=rgb2lab(u0/q,u1/q,u2/q),m=r*cols+c;lt[m]=U[0];lta[m]=U[1];ltb[m]=U[2];
     }
   }
-  labs.dk=dk;return labs;
+  labs.dk=dk;labs.lt=lt;labs.lta=lta;labs.ltb=ltb;return labs;
 }
 // detalhes: pontos bem mais escuros que a vizinhança (olhos, contornos, letras)
 function features(labs,cols,rows,isSub){
@@ -452,6 +463,40 @@ function features(labs,cols,rows,isSub){
     if(edge||comp.length>sub*0.06)for(const j of comp)f[j]=0}
   return f;
 }
+
+// detalhes claros perto dos olhos e da boca: a parte mais clara do ponto é bem mais clara
+// ou bem mais acinzentada que a pele em volta (branco dos olhos, dentes)
+function lightFeatures(labs,cols,rows,isSub,dark){
+  const n=cols*rows,lt=labs.lt,la=labs.lta,lb=labs.ltb,f=new Uint8Array(n),R=Math.max(2,Math.round(cols/16)),st=Math.max(1,Math.round(R/4)),vL=[],vC=[],va=[],vb=[];
+  if(!dark)return f;
+  const med=v=>{v.sort((x,y)=>x-y);return v[v.length>>1]};
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;if(!isSub[i])continue;
+    // só olha perto de um detalhe escuro (olho, boca): distância em pontos
+    let dd=9;for(let y=Math.max(0,r-2);y<=Math.min(rows-1,r+2);y++)for(let x=Math.max(0,c-2);x<=Math.min(cols-1,c+2);x++)if(dark[y*cols+x]&&(y!==r||x!==c))dd=Math.min(dd,Math.max(Math.abs(y-r),Math.abs(x-c)));
+    if(dd>2)continue;
+    // fica "entre" coisas mais escuras: dos dois lados (olho) ou em cima e embaixo (dentes entre os lábios)
+    const esc=(dy,dx)=>{for(let t=1;t<=2;t++){const y=r+dy*t,x=c+dx*t;if(y<0||x<0||y>=rows||x>=cols)return false;if(labs[(y*cols+x)*3]<=lt[i]-18)return true}return false};
+    if(!((esc(0,-1)&&esc(0,1))||(esc(-1,0)&&esc(1,0))||(esc(-1,-1)&&esc(1,1))||(esc(-1,1)&&esc(1,-1))))continue;
+    const C=Math.hypot(la[i],lb[i]);if(C>36)continue;
+    vL.length=vC.length=va.length=vb.length=0;
+    for(let y=Math.max(0,r-R);y<=Math.min(rows-1,r+R);y+=st)for(let x=Math.max(0,c-R);x<=Math.min(cols-1,c+R);x+=st){const j=y*cols+x;if(isSub[j]&&!dark[j]){vL.push(labs[j*3]);vC.push(Math.hypot(labs[j*3+1],labs[j*3+2]));va.push(labs[j*3+1]);vb.push(labs[j*3+2])}}
+    if(vL.length<4)continue;const nL=med(vL),nC=med(vC),h=Math.atan2(med(vb),med(va))*180/Math.PI;
+    // em volta precisa ser pele: clara o bastante e com cor de pele (não cabelo, pelo escuro nem roupa colorida)
+    if(nL<45||nC<8||nC>52||h<15||h>75)continue;
+    // dentes: bem mais claros e mais acinzentados que a pele
+    const dente=lt[i]-nL>=LUZ_DIF&&C<=nC*0.75&&labs[i*3]>=nL-4;
+    // branco do olho: mais acinzentado que a pele e quase tão claro
+    const olho=C<=nC*0.7&&lt[i]>=nL-15&&labs[i*3]>=nL*0.55;
+    if(dente||olho)f[i]=1}
+  const sub=isSub.reduce((a,b)=>a+b,0),seen=new Uint8Array(n);
+  for(let i=0;i<n;i++){if(!f[i]||seen[i])continue;const comp=[],st=[i];seen[i]=1;
+    while(st.length){const j=st.pop();comp.push(j);const r=Math.floor(j/cols),c=j%cols;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const y=r+dy,x=c+dx;if(y<0||x<0||y>=rows||x>=cols)continue;const k=y*cols+x;if(f[k]&&!seen[k]){seen[k]=1;st.push(k)}}}
+    if(comp.length>Math.max(6,sub*0.02))for(const j of comp)f[j]=0}
+  return f;
+}
+// medido nas fotos de teste: dentes e branco do olho ficam 10 ou mais pontos de claridade acima da pele em volta
+const LUZ_DIF=12;
 
 // fundo = cores que dominam a borda, ligadas à borda
 function bgMask(assign,cols,rows,K){
@@ -759,8 +804,16 @@ function processImg(src,o){
   // fundo que não é liso (close do bicho, foto com muita coisa atrás): juntar engoliria o assunto, então não junta
   if(mask&&!fundoLiso(labs,mask))mask=null;
   let lock=null;
+  // branco dos olhos e dentes: vira uma cor clara a mais, sem ser apagado na limpeza.
+  // As outras cores são escolhidas como antes; só esses pontos trocam de cor no final.
+  let claro=null;
+  const claros=isSub=>{const F=lightFeatures(labs,cols,rows,isSub,lock?lock.slice():null),lc=[];
+    for(let i=0;i<n;i++)if(F[i])lc.push(i);
+    if(lc.length<2)return;let L=0,A=0,B=0;lc.forEach(i=>{L+=labs.lt[i];A+=labs.lta[i];B+=labs.ltb[i]});
+    claro={lc,cor:lab2rgb(Math.min(94,Math.max(80,L/lc.length+8)),A/lc.length*0.35,B/lc.length*0.35)}};
+  let idx=[];
   if(mask){
-    let L=0,A=0,B=0,k=0,idx=[];
+    let L=0,A=0,B=0,k=0;idx=[];
     for(let i=0;i<n;i++){if(mask[i]){L+=labs[i*3];A+=labs[i*3+1];B+=labs[i*3+2];k++}else idx.push(i)}
     pal=[lab2rgb(L/k,A/k,B/k)];grid=new Uint8Array(n);
     // olhos, contornos e letras bem escuros viram uma cor própria e não são apagados na limpeza
@@ -771,6 +824,7 @@ function processImg(src,o){
         dk.forEach(i=>{lock[i]=1;grid[i]=1;a[0]+=labs[i*3];a[1]+=labs[i*3+1];a[2]+=labs[i*3+2]});
         pal.push(lab2rgb(Math.min(16,dk.reduce((t,i)=>t+labs.dk[i],0)/dk.length),a[1]/dk.length*0.35,a[2]/dk.length*0.35));
         idx=idx.filter(i=>!lock[i])}
+      if(o.K>=4)claros(isSub);
     }
     const off=pal.length,sp=new Float32Array(idx.length*3);
     idx.forEach((i,j)=>{sp[j*3]=labs[i*3];sp[j*3+1]=labs[i*3+1];sp[j*3+2]=labs[i*3+2]});
@@ -778,14 +832,16 @@ function processImg(src,o){
     idx.forEach((i,j)=>grid[i]=off+res.assign[j]);
     pal.push(...res.cent.map(c=>lab2rgb(c[0],c[1],c[2])));
   }else{
-    const all=new Uint8Array(n).fill(1),F=o.detail&&o.K>=3?features(labs,cols,rows,all):null,dk=[],idx=[];
+    const all=new Uint8Array(n).fill(1),F=o.detail&&o.K>=3?features(labs,cols,rows,all):null,dk=[];
     for(let i=0;i<n;i++)(F&&F[i]?dk:idx).push(i);
     grid=new Uint8Array(n);pal=[];
     if(dk.length>=2){lock=new Uint8Array(n);dk.forEach(i=>{lock[i]=1;grid[i]=0});pal.push(lab2rgb(Math.min(16,dk.reduce((t,i)=>t+labs.dk[i],0)/dk.length),0,0))}else idx.push(...dk);
+    if(o.detail&&o.K>=4)claros(all);
     const off=pal.length,sp=new Float32Array(idx.length*3);idx.forEach((i,j)=>{sp[j*3]=labs[i*3];sp[j*3+1]=labs[i*3+1];sp[j*3+2]=labs[i*3+2]});
     const res=kmeans(sp,idx.length,Math.max(1,Math.min(o.K-off,idx.length)));idx.forEach((i,j)=>grid[i]=off+res.assign[j]);
     pal.push(...res.cent.map(c=>lab2rgb(c[0],c[1],c[2])));
   }
+  if(claro){const v=pal.length;pal.push(claro.cor);if(!lock)lock=new Uint8Array(n);claro.lc.forEach(i=>{grid[i]=v;lock[i]=1})}
   clean(grid,cols,rows,o.clean,lock);
   return{cols,rows,grid,pal,crop:cr,bgFound:!!mask};
 }
@@ -1173,7 +1229,7 @@ const TOUR=[
  {el:'#drop',t:'1. Escolha a foto',p:'Toque aqui e escolha a foto do seu bichinho, de uma pessoa ou um desenho. Pode ser do celular. Já vem uma foto de exemplo para você testar.'},
  {el:'#partbox',t:'2. Qual parte da foto?',p:'O quadrado mostra a parte da foto que vira gráfico. Puxe os cantinhos para ajustar, igual no Google Lens. Se quiser, use "Foto toda".'},
  {el:'.size',t:'3. Tamanho e agulha',p:'Diga o tamanho que a peça vai ter (em cm) e qual agulha você usa. O app calcula quantos pontos o gráfico precisa ter.'},
- {el:'#k',up:'.f',t:'4. Quantas cores',p:'Escolha quantas cores de linha você quer usar. Menos cores deixam o trabalho mais fácil.'},
+ {el:'#k',up:'.f',t:'4. Quantas cores',p:'Escolha quantas cores de linha você quer usar. Mais cores deixam o gráfico mais parecido com a foto; menos cores deixam o trabalho mais fácil.'},
  {el:'#cl',up:'.f',t:'5. Pontinhos soltos',p:'Tira aqueles pontinhos sozinhos de uma cor no meio da outra, que dão trabalho para fazer.'},
  {el:'.gwrap',t:'6. Seu gráfico',p:'Aqui aparece o gráfico. Cada quadradinho é um ponto. Use o + e o − para dar zoom.'},
  {el:'#leg',t:'7. Cores e pincel',p:'Aqui estão as cores e quantos pontos de cada uma. Ligue "Pintar clicando no gráfico", escolha uma cor e toque nos quadradinhos para corrigir o que quiser.'},
