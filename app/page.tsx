@@ -2,6 +2,7 @@ import { Rastreio } from "./rastreio";
 import { Contador, LinkCompra, Parcela, Preco } from "./contador";
 import { Ampliar } from "./ampliar";
 import { Prova } from "./prova";
+import { VideoComo } from "./video-como";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -93,10 +94,13 @@ export default function Inicio() {
       <section className="secao suave">
         <div className="wrap">
           <h2>Como funciona</h2>
+          <div className="como-grade">
+          <VideoComo />
           <div className="passos">
             <div className="passo"><b>1. Escolha a foto</b>Foto do netinho, da família, do seu pet ou um desenho.</div>
             <div className="passo"><b>2. Diga o tamanho</b>Largura em cm e a agulha. O app calcula os pontos para linha de amigurumi.</div>
             <div className="passo"><b>3. Crochete</b>Siga a receita, marque as carreiras feitas e baixe o PDF para imprimir.</div>
+          </div>
           </div>
         </div>
       </section>
@@ -114,8 +118,8 @@ export default function Inicio() {
         <div className="wrap">
           <h2>Perguntas</h2>
           <div className="perguntas">
-            {PERGUNTAS.map(([p, r]) => (
-              <details key={p}><summary>{p}</summary><p>{r}</p></details>
+            {PERGUNTAS.map(([p, r], i) => (
+              <details key={p} open={i === 0}><summary>{p}</summary><p>{r}</p></details>
             ))}
           </div>
         </div>
