@@ -44,9 +44,10 @@ export function useOferta() {
 export function Preco() { return <>{useOferta().preco}</>; }
 export function Parcela() { return <>{useOferta().parcela}</>; }
 
-export function LinkCompra({ className, children }: { className?: string; children: ReactNode }) {
+// "onde" diz em que parte da página está o botão (dá para separar no Clarity e a barra fixa usa para se esconder).
+export function LinkCompra({ className, children, onde }: { className?: string; children: ReactNode; onde?: string }) {
   const o = useOferta();
-  return <a className={className} href={o.checkout}>{children}</a>;
+  return <a id={onde && `comprar-${onde}`} data-onde={onde} className={className} href={o.checkout}>{children}</a>;
 }
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;

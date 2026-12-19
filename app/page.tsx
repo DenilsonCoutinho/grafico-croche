@@ -3,6 +3,7 @@ import { Contador, LinkCompra, Parcela, Preco } from "./contador";
 import { Ampliar } from "./ampliar";
 import { Prova } from "./prova";
 import { VideoComo } from "./video-como";
+import { BarraCompra } from "./barra-compra";
 const CHECKOUT = process.env.NEXT_PUBLIC_CHECKOUT_URL || "#";
 
 const EXEMPLOS = [
@@ -29,12 +30,21 @@ const VEM = [
 ];
 
 const PERGUNTAS = [
-  ["Funciona com qualquer foto?", "Sim. Fotos com o bicho ou a pessoa bem de frente e fundo simples ficam melhores. Desenhos e logos ficam muito nítidos."],
-  ["Preciso saber muito de crochê?", "Saber fazer ponto baixo já basta. A receita diz quantos pontos de cada cor fazer em cada carreira."],
-  ["Como recebo o acesso?", "Logo depois da compra chega um e-mail para você criar sua senha. Depois é só entrar no site."],
   ["É mensalidade?", "Não. É um pagamento único e você usa quanto quiser."],
+  ["Como recebo o acesso?", "Logo depois da compra chega um e-mail para você criar sua senha. Depois é só entrar no site."],
+  ["Preciso saber muito de crochê?", "Saber fazer ponto baixo já basta. A receita diz quantos pontos de cada cor fazer em cada carreira."],
+  ["Funciona com qualquer foto?", "Sim. Fotos com o bicho ou a pessoa bem de frente e fundo simples ficam melhores. Desenhos e logos ficam muito nítidos."],
   ["E se eu não gostar?", "Você tem 7 dias de garantia para pedir o dinheiro de volta."],
 ];
+
+function Compra({ onde, children }: { onde: string; children: string }) {
+  return (
+    <div className="compra">
+      <LinkCompra onde={onde} className="botao comprar">{children} <span aria-hidden="true">→</span></LinkCompra>
+      <p><Parcela /> ou <Preco /> à vista. Sem mensalidade, com 7 dias de garantia.</p>
+    </div>
+  );
+}
 
 export default function Inicio() {
   return (
@@ -46,17 +56,15 @@ export default function Inicio() {
           <a className="marca" href="/" aria-label="Desenho em Crochê, página inicial"><img src="/icon.svg" width={44} height={44} alt="" />Desenho em Crochê</a>
           <h1>Sua foto vira gráfico de crochê</h1>
           <Prova />
+          <LinkCompra onde="topo" className="botao comprar">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
+          <p className="preco"><b><Parcela /></b> ou <Preco /> à vista · pagamento único</p>
           <p>Escolha uma foto ou um desenho, diga o tamanho da peça em centímetros e a agulha. O app monta o gráfico e a receita carreira por carreira.</p>
-          <div className="acoes">
-            <LinkCompra className="botao forte">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
-            <a className="botao contorno" href="/entrar">Já comprei: entrar</a>
-          </div>
-          <p className="preco"><b><Parcela /></b> ou <Preco /> à vista · gráficos ilimitados</p>
           <ul className="garantias">
             <li>Acesso na hora, no seu e-mail</li>
             <li>Paga uma vez, sem mensalidade</li>
             <li>7 dias de garantia</li>
           </ul>
+          <a className="ja-comprei" href="/entrar">Já comprei, quero entrar</a>
           <Contador onde="topo" />
         </div>
       </header>
@@ -88,6 +96,7 @@ export default function Inicio() {
             <b>Um presente que ninguém mais tem</b>
             <span>A foto do netinho numa manta, os avós num quadro, o casal no dia do casamento. Feito pelas suas mãos.</span>
           </div>
+          <Compra onde="exemplos">Quero fazer o meu</Compra>
         </div>
       </section>
 
@@ -102,6 +111,7 @@ export default function Inicio() {
             <div className="passo"><b>3. Crochete</b>Siga a receita, marque as carreiras feitas e baixe o PDF para imprimir.</div>
           </div>
           </div>
+          <Compra onde="como-funciona">Quero usar o app</Compra>
         </div>
       </section>
 
@@ -122,6 +132,7 @@ export default function Inicio() {
               <details key={p} open={i === 0}><summary>{p}</summary><p>{r}</p></details>
             ))}
           </div>
+          <Compra onde="perguntas">Quero o meu agora</Compra>
         </div>
       </section>
 
@@ -131,11 +142,12 @@ export default function Inicio() {
           <p className="valor"><strong><Parcela /></strong> ou <Preco /> à vista, pagamento único</p>
           <p>Sem mensalidade. Gráficos ilimitados. 7 dias de garantia.</p>
           <Contador onde="final" />
-          <LinkCompra className="botao grande">Quero o meu por <Preco /> <span aria-hidden="true">→</span></LinkCompra>
+          <LinkCompra onde="final" className="botao grande comprar">Quero o meu por <Preco /> <span aria-hidden="true">→</span></LinkCompra>
         </div>
       </section>
 
 
+      <BarraCompra />
       <Ampliar />
       <footer className="rodape"><div className="wrap"><img src="/icon.svg" width={22} height={22} alt="" className="rodape-ico" />Desenho em Crochê · <a href="/entrar">Entrar</a></div></footer>
     </main>
