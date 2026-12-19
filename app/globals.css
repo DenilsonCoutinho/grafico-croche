@@ -195,3 +195,4 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .rodape{padding-bottom:96px}
 }
 @media(prefers-reduced-motion:reduce){.barra-compra{transition:none}}
+.inicio .barra-compra .botao.comprar{font-size:17px;min-height:50px;padding:0 20px}
