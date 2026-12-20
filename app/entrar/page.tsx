@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { CampoSenha } from "../campo-senha";
 
@@ -8,6 +8,13 @@ export default function Entrar() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [pronto, setPronto] = useState(false);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("email")) setEmail(q.get("email") || "");
+    setPronto(q.get("pronto") === "1");
+  }, []);
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +49,7 @@ export default function Entrar() {
   return (
     <main className="cartao">
       <h1>Entrar</h1>
-      <p>Use o e-mail da sua compra.</p>
+      {pronto ? <p className="msg ok" role="status">Senha criada! Agora é só entrar.</p> : <p>Use o e-mail da sua compra.</p>}
       <form onSubmit={entrar}>
         <label htmlFor="email">E-mail</label>
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

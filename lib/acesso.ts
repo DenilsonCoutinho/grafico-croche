@@ -28,7 +28,7 @@ export async function liberarAcesso(emailBruto: string, nome: string, pedido: st
     });
   }
   if (nova) {
-    await auth.api.requestPasswordReset({ body: { email, redirectTo: `${APP_URL}/criar-senha?novo=1` } });
+    await auth.api.requestPasswordReset({ body: { email, redirectTo: `${APP_URL}/criar-senha?novo=1&email=${encodeURIComponent(email)}` } });
   }
   return { email, nova };
 }

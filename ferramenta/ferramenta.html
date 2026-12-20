@@ -141,6 +141,7 @@ button[aria-busy="true"]{opacity:.75;cursor:progress}
 .lg.on{border-color:var(--berry);background:var(--card)}
 .sw{width:44px;height:44px;padding:0;border-radius:10px;border:1px solid rgba(0,0,0,.2);font:600 18px Fredoka,Inter,sans-serif;flex:none}
 .ln{flex:1;font-size:15px}.ln b{font-variant-numeric:tabular-nums}
+.lg .tira{flex:none;width:36px;height:36px;min-height:0;padding:0;border:1.5px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font:500 22px/1 Inter,sans-serif;cursor:pointer}.lg .tira:hover,.lg .tira:focus-visible{border-color:var(--berry);color:var(--berry)}
 .lg input[type=color]{width:44px;height:36px;border:0;background:none;padding:0;cursor:pointer;flex:none}
 ol{position:relative;list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;background:var(--card);border-radius:14px;border:1px solid var(--line)}
 ol li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line)}
@@ -336,7 +337,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 <section class="band low" data-view="fazer"><div class="cols">
   <div>
     <h2>Cores e pincel</h2>
-    <p class="hint">Escolha uma cor para pintar no gráfico (ligue "Pintar clicando"). O quadradinho à direita troca o tom.</p>
+    <p class="hint">Escolha uma cor para pintar no gráfico (ligue "Pintar clicando"). O quadradinho à direita troca o tom. O <b>×</b> tira a cor: os pontos dela viram a cor mais parecida.</p>
     <div id="leg"></div>
   </div>
   <div>
@@ -937,7 +938,7 @@ function renderSide(){
   const c=counts(),n=grid.length;
   $('#dim').textContent=cols+' × '+rows+' pontos';
   $('#tot').textContent=n.toLocaleString('pt-BR')+' pontos no total · '+c.filter(x=>x>0).length+' cores';
-  $('#leg').innerHTML=pal.map((p,i)=>'<div class="lg'+(i===brush?' on':'')+'"><button class="sw" data-i="'+i+'" style="background:'+hex(p)+';color:'+tx(p)+'" aria-pressed="'+(i===brush)+'" aria-label="Pintar com a cor '+LET[i]+'">'+LET[i]+'</button><span class="ln"><b>'+c[i].toLocaleString('pt-BR')+'</b> pontos · '+(c[i]/n*100).toFixed(1).replace('.',',')+'%</span><input type="color" value="'+hex(p)+'" data-i="'+i+'" aria-label="Trocar o tom da cor '+LET[i]+'"></div>').join('');
+  $('#leg').innerHTML=pal.map((p,i)=>'<div class="lg'+(i===brush?' on':'')+'"><button class="sw" data-i="'+i+'" style="background:'+hex(p)+';color:'+tx(p)+'" aria-pressed="'+(i===brush)+'" aria-label="Pintar com a cor '+LET[i]+'">'+LET[i]+'</button><span class="ln"><b>'+c[i].toLocaleString('pt-BR')+'</b> pontos · '+(c[i]/n*100).toFixed(1).replace('.',',')+'%</span><input type="color" value="'+hex(p)+'" data-i="'+i+'" aria-label="Trocar o tom da cor '+LET[i]+'">'+(pal.length>2?'<button type="button" class="tira" data-t="'+i+'" aria-label="Tirar a cor '+LET[i]+' do gráfico" title="Tirar esta cor">×</button>':'')+'</div>').join('');
   renderRows();
   $('#un').disabled=!undo.length;
 }
@@ -963,7 +964,7 @@ cv.addEventListener('pointermove',e=>{if(painting){const i=cellAt(e);if(i>=0)pai
 const stop=()=>{if(painting){painting=false;renderSide()}};
 cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
 
-function doUndo(){if(undo.length){grid=undo.pop();renderAll()}}
+function doUndo(){if(undo.length){const u=undo.pop();if(u&&u.pal){grid=u.grid;pal=u.pal;if(brush>=pal.length)brush=0}else grid=u;renderAll();if(currentId)saveLater()}}
 $('#un').addEventListener('click',doUndo);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}});
 function updRs(){$('#rs').hidden=!(src&&undo.length)}
@@ -971,6 +972,20 @@ $('#rs').addEventListener('click',()=>{const b=$('#rs');if(!src)return;
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='Tirar minhas pinturas'},3000);return}
   b.dataset.ok='';b.textContent='Tirar minhas pinturas';build();updRs();if(currentId)saveLater();msg('Pinturas tiradas. O gráfico voltou a ser o da foto.','ok')});
 
+$('#leg').addEventListener('click',e=>{const t=e.target.closest('.tira');if(t){tirarCor(+t.dataset.t);return}});
+// Tirar uma cor: os pontos dela viram a cor mais parecida que sobrou. O Desfazer traz de volta.
+function tirarCor(k){
+  if(!grid||pal.length<=2||k<0||k>=pal.length)return;
+  const L=pal.map(p=>rgb2lab(p[0],p[1],p[2]));let j=-1,best=Infinity;
+  for(let i=0;i<pal.length;i++){if(i===k)continue;const d=(L[i][0]-L[k][0])**2+(L[i][1]-L[k][1])**2+(L[i][2]-L[k][2])**2;if(d<best){best=d;j=i}}
+  undo.push({grid:grid.slice(),pal:pal.map(p=>p.slice())});if(undo.length>50)undo.shift();
+  let n=0;const g=new Uint8Array(grid.length);
+  for(let i=0;i<grid.length;i++){let v=grid[i];if(v===k){v=j;n++}g[i]=v>k?v-1:v}
+  const nomeK=LET[k],nomeJ=LET[j>k?j-1:j];
+  grid=g;pal=pal.filter((_,i)=>i!==k);if(brush===k)brush=j>k?j-1:j;else if(brush>k)brush--;
+  renderAll();if(currentId)saveLater();
+  msg('Cor '+nomeK+' tirada: '+n.toLocaleString('pt-BR')+' pontos viraram a cor '+nomeJ+'. Toque em Desfazer para voltar.','ok');
+}
 $('#leg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;brush=+b.dataset.i;renderSide();if(!$('#ed').checked){$('#ed').checked=true;setEdit()}msg('Pincel: cor '+LET[brush]+'. Clique ou arraste no gráfico.')});
 $('#leg').addEventListener('input',e=>{if(e.target.type!=='color')return;const i=+e.target.dataset.i;pal[i]=unhex(e.target.value);drawGrid();const sw=e.target.parentNode.querySelector('.sw');sw.style.background=e.target.value;sw.style.color=tx(pal[i])});
 $('#leg').addEventListener('change',e=>{if(e.target.type!=='color')return;renderSide()});

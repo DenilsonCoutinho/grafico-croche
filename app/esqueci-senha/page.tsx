@@ -12,7 +12,7 @@ export default function EsqueciSenha() {
     e.preventDefault();
     setErro("");
     setEnviando(true);
-    const { error } = await authClient.requestPasswordReset({ email: email.trim(), redirectTo: `${window.location.origin}/criar-senha` });
+    const { error } = await authClient.requestPasswordReset({ email: email.trim(), redirectTo: `${window.location.origin}/criar-senha?email=${encodeURIComponent(email.trim())}` });
     setEnviando(false);
     if (error) {
       setErro(
