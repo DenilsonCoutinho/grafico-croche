@@ -196,3 +196,9 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 }
 @media(prefers-reduced-motion:reduce){.barra-compra{transition:none}}
 .inicio .barra-compra .botao.comprar{font-size:17px;min-height:50px;padding:0 20px}
+
+.aula-destaque{display:flex;gap:12px;align-items:center;margin-top:16px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);color:#fff;text-align:left;max-width:520px}
+.aula-destaque-play{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#a82a50;display:grid;place-items:center}
+.aula-destaque-play svg{margin-left:3px}
+.aula-destaque b{display:block;font-size:17px;line-height:1.25}
+.aula-destaque span:not(.aula-destaque-play){display:block;font-size:14.5px;line-height:1.4;opacity:.95;margin-top:2px}

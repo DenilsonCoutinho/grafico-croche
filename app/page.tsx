@@ -30,6 +30,7 @@ const VEM = [
 ];
 
 const PERGUNTAS = [
+  ["Nunca usei nada assim. Vou conseguir?", "Sim. Dentro do app tem uma vídeo-aula que mostra uma foto virando gráfico do começo ao fim. Depois, a receita vai te guiando carreira por carreira. Se travar, é só tocar em Ajuda e mandar sua dúvida."],
   ["É mensalidade?", "Não. É um pagamento único e você usa quanto quiser."],
   ["Como recebo o acesso?", "Logo depois da compra chega um e-mail para você criar sua senha. Depois é só entrar no site."],
   ["Preciso saber muito de crochê?", "Saber fazer ponto baixo já basta. A receita diz quantos pontos de cada cor fazer em cada carreira."],
@@ -64,6 +65,13 @@ export default function Inicio() {
             <li>Paga uma vez, sem mensalidade</li>
             <li>7 dias de garantia</li>
           </ul>
+          <div className="aula-destaque">
+            <span className="aula-destaque-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+            <div>
+              <b>Inclui vídeo-aula passo a passo</b>
+              <span>Dentro do app, um vídeo mostra uma foto virando gráfico do começo ao fim. Com a sua foto, é só fazer igual.</span>
+            </div>
+          </div>
           <a className="ja-comprei" href="/entrar">Já comprei, quero entrar</a>
           <Contador onde="topo" />
         </div>
