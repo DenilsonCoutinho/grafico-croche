@@ -230,3 +230,18 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .quiz-preco{text-align:center;margin:10px 0 0;font-size:17px}
 .quiz-resultado .garantias{justify-content:center;margin-top:12px;color:var(--ink)}
 .quiz-resultado .garantias li::before{background-color:var(--soft)}
+
+.quiz-capa img{width:100%;height:auto;border-radius:16px;display:block}
+.quiz .quiz-capa-texto{font-size:17px;line-height:1.45;margin:12px 0 0;color:var(--ink)}
+.quiz-sub{font-size:17px;line-height:1.45;margin:8px 0 14px}
+.quiz-resultado .video-como{width:min(220px,58vw);margin-bottom:6px}
+.quiz-resultado h2{margin-top:22px}
+.quiz-comprar{margin-top:20px}
+.quiz .quiz-seguro{text-align:center;font-size:14.5px;color:var(--muted);margin:6px 0 0}
+.quiz-garantia{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--soft);border:2px dashed var(--berry);text-align:center}
+.quiz-garantia b{display:block;font-size:18px;color:var(--berryd)}
+.quiz-garantia span{display:block;font-size:15.5px;line-height:1.4;margin-top:2px}
+.quiz-capa img{width:auto;max-width:100%;max-height:min(230px,28vh);margin:0 auto}
+.quiz-capa + .quiz-progresso{margin-top:14px}
+.quiz .quiz-capa-texto{font-size:16.5px;text-align:center;margin-top:10px}
+.quiz-comprar .botao.comprar{font-size:clamp(17px,4.6vw,20px);white-space:nowrap;padding-left:14px;padding-right:14px;justify-content:center}

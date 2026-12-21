@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Contador, LinkCompra, Parcela, Preco } from "../contador";
+import { VideoComo } from "../video-como";
 
 type Fbq = (...args: unknown[]) => void;
 const fbq: Fbq = (...a) => (window as unknown as { fbq?: Fbq }).fbq?.(...a);
@@ -65,37 +66,32 @@ const DIFICIL: Record<string, string> = {
 const MAIS_VALOR = "Peças personalizadas, com a foto da cliente, costumam valer mais que as peças comuns.";
 
 export function Quiz() {
-  const [passo, setPasso] = useState(-1);
+  const [passo, setPasso] = useState(0);
   const [resp, setResp] = useState<Record<string, string>>({});
   const fim = passo >= PERGUNTAS.length;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    if (passo === 0) fbq("trackCustom", "QuizInicio");
     if (fim) fbq("trackCustom", "QuizResultado", resp);
   }, [passo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (id: string, v: string) => {
     setResp((r) => ({ ...r, [id]: v }));
+    if (passo === 0) fbq("trackCustom", "QuizInicio");
     fbq("trackCustom", "QuizResposta", { pergunta: id, resposta: v, passo: passo + 1 });
     setTimeout(() => setPasso((p) => p + 1), 180);
   };
-
-  if (passo < 0)
-    return (
-      <section className="quiz-cartao quiz-capa">
-        <h1>Descubra o que você pode fazer em crochê com uma foto</h1>
-        <p>São 5 perguntas rápidas. No final você vê como o Desenho em Crochê funciona para o seu caso.</p>
-        <button className="botao comprar" onClick={() => setPasso(0)}>Começar <span aria-hidden="true">→</span></button>
-        <p className="quiz-nota">Leva menos de 1 minuto. Não pede e-mail.</p>
-        <p className="quiz-nota"><a href="/entrar">Já comprei, quero entrar</a> · <a href="/?v=pagina">Ver a página do app</a></p>
-      </section>
-    );
 
   if (!fim) {
     const q = PERGUNTAS[passo];
     return (
       <section className="quiz-cartao" aria-live="polite">
+        {passo === 0 && (
+          <div className="quiz-capa">
+            <img src="/exemplos/app-vs-peca-cachorro-600.webp" width={600} height={538} alt="À esquerda, o gráfico de um cachorro feito no app; à direita, a peça de crochê pronta" />
+            <p className="quiz-capa-texto">Responda 5 perguntas rápidas e veja como transformar a sua foto em crochê.</p>
+          </div>
+        )}
         <div className="quiz-progresso" aria-hidden="true"><span style={{ width: `${(passo / PERGUNTAS.length) * 100}%` }} /></div>
         <p className="quiz-conta">Pergunta {passo + 1} de {PERGUNTAS.length}</p>
         <h2>{q.titulo}</h2>
@@ -104,7 +100,11 @@ export function Quiz() {
             <button key={o.v} className={resp[q.id] === o.v ? "marcada" : ""} onClick={() => escolher(q.id, o.v)}>{o.t}</button>
           ))}
         </div>
-        <button className="quiz-voltar" onClick={() => setPasso((p) => p - 1)}>{passo === 0 ? "Voltar ao início" : "Voltar"}</button>
+        {passo === 0 ? (
+          <p className="quiz-nota"><a href="/entrar">Já comprei, quero entrar</a> · <a href="/?v=pagina">Ver a página do app</a></p>
+        ) : (
+          <button className="quiz-voltar" onClick={() => setPasso((p) => p - 1)}>Voltar</button>
+        )}
       </section>
     );
   }
@@ -117,12 +117,23 @@ export function Quiz() {
       <section className="quiz-cartao quiz-resultado">
         <p className="quiz-conta">Seu resultado</p>
         <h1>Dá para transformar {O_QUE[resp.tipo] ?? "a sua foto"} em {VIRA[resp.pra] ?? "crochê"}</h1>
+        <p className="quiz-sub">Veja o app funcionando: a foto vira gráfico, com as cores e a receita.</p>
+        <VideoComo />
+        <h2>O que você recebe</h2>
+        <ul className="quiz-pontos">
+          <li>O app que transforma em gráfico as fotos que você quiser</li>
+          <li>A lista de cores de linha, com quantos pontos de cada cor</li>
+          <li>A receita carreira por carreira, com marcador do que já fez</li>
+          <li>Vídeo-aula passo a passo dentro do app</li>
+          <li>Acesso para sempre, sem mensalidade</li>
+        </ul>
+        <Comprar onde="quiz" />
+        <h2>Por que serve para você</h2>
+        <ul className="quiz-pontos">{pontos.map((p) => <li key={p}>{p}</li>)}</ul>
         <figure className="quiz-foto">
-          <img src={f.src} width={f.w} height={f.h} alt="" />
+          <img src={f.src} width={f.w} height={f.h} alt="" loading="lazy" />
           <figcaption>{f.legenda}</figcaption>
         </figure>
-        <h2>Por que o Desenho em Crochê serve para você</h2>
-        <ul className="quiz-pontos">{pontos.map((p) => <li key={p}>{p}</li>)}</ul>
         <div className="aula-destaque">
           <span className="aula-destaque-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
           <div>
@@ -130,15 +141,23 @@ export function Quiz() {
             <span>Dentro do app, um vídeo mostra uma foto virando gráfico do começo ao fim. Com a sua foto, é só fazer igual.</span>
           </div>
         </div>
-        <LinkCompra onde="quiz" className="botao comprar">Quero o meu <span aria-hidden="true">→</span></LinkCompra>
-        <p className="quiz-preco"><b><Parcela /></b> ou <Preco /> à vista · pagamento único</p>
-        <ul className="garantias">
-          <li>Acesso na hora, no seu e-mail</li>
-          <li>Funciona no celular e no computador</li>
-          <li>7 dias de garantia</li>
-        </ul>
+        <div className="quiz-garantia">
+          <b>7 dias de garantia</b>
+          <span>Testou e não gostou? Em até 7 dias você pede o seu dinheiro de volta.</span>
+        </div>
+        <Comprar onde="quiz-fim" />
         <a className="quiz-voltar" href="/?v=pagina">Ver a página completa do app</a>
       </section>
     </>
+  );
+}
+
+function Comprar({ onde }: { onde: string }) {
+  return (
+    <div className="quiz-comprar">
+      <LinkCompra onde={onde} className="botao comprar">Quero transformar minha foto <span aria-hidden="true">→</span></LinkCompra>
+      <p className="quiz-preco"><b><Parcela /></b> ou <Preco /> à vista · pagamento único</p>
+      <p className="quiz-seguro">Acesso na hora, no seu e-mail · Funciona no celular e no computador</p>
+    </div>
   );
 }
