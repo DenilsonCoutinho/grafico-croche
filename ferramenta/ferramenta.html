@@ -237,7 +237,7 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 </style>
 </head>
 <body>
-<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="comousar">Como usar</button><button type="button" id="ajuda">Ajuda</button><button type="button" id="sair" class="lnk2">Sair</button></nav>
+<nav class="conta" aria-label="Telas"><span id="ola"></span><div class="abas"><a href="#fazer" data-aba="fazer">Fazer gráfico</a><a href="#galeria" data-aba="galeria">Galeria</a><a href="#meus" data-aba="meus">Meus gráficos</a></div><button type="button" id="comousar">Como usar</button><button type="button" id="sair" class="lnk2">Sair</button></nav>
 <div class="instalar" id="instalar" hidden role="region" aria-label="Instalar o app"><img src="/icon-192.png" alt=""><p><b>Coloque o app na tela inicial</b>Abre com um toque, igual a um aplicativo.</p><button type="button" class="iadd" id="iadd">Adicionar</button><button type="button" class="ix" id="ix" aria-label="Agora não">×</button></div>
 <div class="smodal" id="imodal" hidden role="dialog" aria-modal="true" aria-labelledby="itit"><div class="scaixa"><div class="stopo"><h3 id="itit">Colocar na tela inicial</h3><button type="button" class="sfechar" id="ifechar" aria-label="Fechar">×</button></div>
 <ol class="ipassos" id="ipassos"></ol><button type="button" class="senviar" id="iok">Entendi</button></div></div>
@@ -354,13 +354,6 @@ ol li.next{background:var(--soft);box-shadow:inset 5px 0 0 var(--berry)}
 <label for="ocom" class="sr">O que podemos melhorar?</label><textarea id="ocom" maxlength="2000" placeholder="O que podemos melhorar? (opcional)"></textarea>
 <button type="button" class="oenviar" id="oenviar" disabled>Enviar minha opinião</button></div>
 <div class="oobg" id="oobg" hidden><b>Obrigada pela sua opinião!</b><p>Ela ajuda a gente a deixar o app melhor.</p></div></section>
-<div class="smodal" id="smodal" hidden role="dialog" aria-modal="true" aria-labelledby="stit"><div class="scaixa"><div class="stopo"><h3 id="stit">Precisa de ajuda?</h3><button type="button" class="sfechar" id="sfechar" aria-label="Fechar">×</button></div>
-<form id="sform" novalidate><p>Mande sua dúvida que a gente responde no seu e-mail.</p>
-<label>Seu nome<input id="snome" name="nome" autocomplete="name" required maxlength="80"></label>
-<label>Seu e-mail<input id="semail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
-<label>Mensagem<textarea id="smsg" name="mensagem" required maxlength="3000" placeholder="Conte o que aconteceu ou o que você quer saber"></textarea></label>
-<button type="submit" class="senviar" id="senviar">Enviar mensagem</button></form>
-<div class="sok" id="sok" hidden><b>Mensagem enviada!</b><p>Recebemos sua dúvida e vamos responder no seu e-mail.</p><button type="button" class="senviar" id="sok2">Voltar para o app</button></div></div></div>
 <div class="vmodal" id="vmodal" hidden role="dialog" aria-modal="true" aria-labelledby="vtit"><div class="vcaixa"><div class="vtopo"><h3 id="vtit">Como usar o Desenho em Crochê</h3><button type="button" class="vfechar" id="vfechar" aria-label="Fechar o vídeo">×</button></div><div class="vquadro" id="vquadro"></div></div></div>
 <script>/*__USUARIA__*/</script>
 <script src="/vendor/jspdf.umd.min.js"></script>
@@ -1295,28 +1288,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vmodal').hidde
 $('.aula-capa img').addEventListener('error',e=>{e.target.remove()});
 try{if(localStorage.getItem(AK))aula(false)}catch(_){}
 
-/* Ajuda: formulário de suporte */
-let sVolta=null;
-function ajudaAbrir(){sVolta=document.activeElement;$('#sform').hidden=false;$('#sok').hidden=true;
- if(!$('#snome').value&&window.__USUARIA__)$('#snome').value=window.__USUARIA__;
- if(!$('#semail').value&&window.__EMAIL__)$('#semail').value=window.__EMAIL__;
- $('#smodal').hidden=false;document.body.style.overflow='hidden';($('#snome').value?$('#smsg'):$('#snome')).focus()}
-function ajudaFechar(){$('#smodal').hidden=true;document.body.style.overflow='';if(sVolta&&sVolta.focus)sVolta.focus({preventScroll:true})}
-$('#ajuda').addEventListener('click',ajudaAbrir);$('#sfechar').addEventListener('click',ajudaFechar);$('#sok2').addEventListener('click',ajudaFechar);
-$('#smodal').addEventListener('click',e=>{if(e.target.id==='smodal')ajudaFechar()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#smodal').hidden)ajudaFechar()});
-$('#sform').addEventListener('submit',async e=>{e.preventDefault();
- const nome=$('#snome').value.trim(),email=$('#semail').value.trim(),mensagem=$('#smsg').value.trim();
- if(!nome){toast('Escreva seu nome.','erro');$('#snome').focus();return}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Confira o seu e-mail.','erro');$('#semail').focus();return}
- if(mensagem.length<5){toast('Escreva sua mensagem.','erro');$('#smsg').focus();return}
- const bt=$('#senviar');bt.disabled=true;bt.textContent='Enviando...';
- try{const r=await fetch('/api/suporte',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome,email,mensagem})});const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.erro||'Não foi possível enviar agora.');
-  $('#smsg').value='';$('#sform').hidden=true;$('#sok').hidden=false;$('#sok2').focus()}
- catch(err){toast(err.message||'Não foi possível enviar agora.','erro')}
- finally{bt.disabled=false;bt.textContent='Enviar mensagem'}});
-
 /* Instalar na tela inicial */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
@@ -1350,7 +1321,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
 {const K='dc-opiniao',ler=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch{return{}}},gravar=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch{}};
  const TXT=['','Não gostei','Pode melhorar','Mais ou menos','Gostei','Amei!'];let nota=0,timer=0;
  function pode(){const o=ler();if(o.respondeu)return false;if((o.vezes||0)>=3)return false;if(o.fechou&&Date.now()-o.fechou<7*864e5)return false;return true}
- function abrir(){if(!pode()||!$('#opina').hidden)return;if(!$('#smodal').hidden||!$('#imodal').hidden)return;const o=ler();o.vezes=(o.vezes||0)+1;gravar(o);$('#opina').hidden=false}
+ function abrir(){if(!pode()||!$('#opina').hidden)return;if(!$('#imodal').hidden)return;const o=ler();o.vezes=(o.vezes||0)+1;gravar(o);$('#opina').hidden=false}
  document.addEventListener('dc:feito',()=>{clearTimeout(timer);timer=setTimeout(abrir,4500)});
  const pintar=n=>$('#estrelas').querySelectorAll('label').forEach((l,i)=>l.classList.toggle('on',i<n));
  $('#estrelas').addEventListener('change',e=>{nota=+e.target.value;pintar(nota);$('#onota').textContent=TXT[nota];$('#oenviar').disabled=false;

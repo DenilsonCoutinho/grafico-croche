@@ -34,7 +34,7 @@ const VEM = [
 ];
 
 const PERGUNTAS = [
-  ["Nunca usei nada assim. Vou conseguir?", "Sim. Dentro do app tem uma vídeo-aula que mostra uma foto virando gráfico do começo ao fim. Depois, a receita vai te guiando carreira por carreira. Se travar, é só tocar em Ajuda e mandar sua dúvida."],
+  ["Nunca usei nada assim. Vou conseguir?", "Sim. Dentro do app tem uma vídeo-aula que mostra uma foto virando gráfico do começo ao fim. Depois, a receita vai te guiando carreira por carreira."],
   ["É mensalidade?", "Não. É um pagamento único e você usa quanto quiser."],
   ["Como recebo o acesso?", "Logo depois da compra chega um e-mail para você criar sua senha. Depois é só entrar no site."],
   ["Preciso saber muito de crochê?", "Saber fazer ponto baixo já basta. A receita diz quantos pontos de cada cor fazer em cada carreira."],
